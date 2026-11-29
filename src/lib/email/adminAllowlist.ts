@@ -11,7 +11,7 @@ export function isAdminEmail(email: string | null | undefined): boolean {
 }
 
 const STAFF_DOMAIN = "@branhamsermons.ai";
-const STAFF_EMAILS = ["emeraldhenry3@gmail.com"];
+const STAFF_EMAILS = ["emeraldhenry3@gmail.com", "henryemerald33@gmail.com"];
 
 /**
  * True for the team: any @branhamsermons.ai account, plus the addresses in
