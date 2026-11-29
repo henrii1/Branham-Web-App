@@ -7,10 +7,10 @@ import { useAuth } from "@/components/auth/AuthGate";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SITE_NAV, chatHref } from "@/lib/site/home";
 import { ReferencePopover } from "@/components/chat/ReferencePopover";
-import { isAdminEmail } from "@/lib/email/adminAllowlist";
+import { isAdminEmail, isStaffEmail } from "@/lib/email/adminAllowlist";
 import { renderMarkdown } from "@/lib/markdown/render";
 import { applyCitations } from "@/lib/markdown/citations";
-import { ALTAR_STRINGS, altarDayHref, altarHref, type AltarStrings } from "@/lib/altar/strings";
+import { ALTAR_STRINGS, ALTAR_VIEW_COOKIE, altarDayHref, altarHref, type AltarStrings } from "@/lib/altar/strings";
 import { CopyButton } from "@/components/site/CopyButton";
 import { AltarShareButton } from "./AltarShareButton";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -44,8 +44,11 @@ export function AltarView({
   rows,
   englishRows,
   focusDay,
+  general = false,
 }: {
   language: AltarLanguage;
+  /** The general-audience version (/altar/r): rows arrive already filtered (lib/altar/general.ts). */
+  general?: boolean;
   /** From a day link (/altar/2026-10-12): open that day and its week. */
   focusDay?: string;
   /** Ready rows in this page's language (current + next week). */
@@ -55,7 +58,8 @@ export function AltarView({
 }) {
   const s = ALTAR_STRINGS[language];
   const { user } = useAuth();
-  const isAdmin = isAdminEmail(user?.email);
+  // The admin tools edit the stored text, so they stay on the regular page.
+  const isAdmin = isAdminEmail(user?.email) && !general;
   const today = useLocalToday();
   const [picked, setPicked] = useState<string | null>(null);
   const [showEnglish, setShowEnglish] = useState(false);
@@ -85,6 +89,13 @@ export function AltarView({
   }, [rows, nextRows]);
   const enByDay = useMemo(() => new Map(englishRows.map((r) => [r.day, r])), [englishRows]);
 
+  // Whoever opens the general version keeps it: the middleware sends their
+  // later Family Altar visits to /altar/r. "?full" on the regular page undoes it.
+  useEffect(() => {
+    if (general) document.cookie = `${ALTAR_VIEW_COOKIE}=general; path=/; max-age=31536000; samesite=lax`;
+    else if (new URLSearchParams(window.location.search).has("full")) document.cookie = `${ALTAR_VIEW_COOKIE}=; path=/; max-age=0; samesite=lax`;
+  }, [general]);
+
   if (!today) {
     return <div className="flex h-dvh items-center justify-center bg-background" aria-busy="true" />;
   }
@@ -101,7 +112,7 @@ export function AltarView({
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <SiteHeader lang={language} langHrefs={{ en: altarHref("en"), es: altarHref("es"), fr: altarHref("fr") }} tone="night" />
+      <SiteHeader lang={language} langHrefs={{ en: altarHref("en", general), es: altarHref("es", general), fr: altarHref("fr", general) }} tone="night" />
       <h1 className="sr-only">{s.pageTitle}</h1>
 
       <div className="flex flex-1 flex-col lg:flex-row lg:items-start">
@@ -111,7 +122,7 @@ export function AltarView({
             {previewing || isThisWeek ? (
               <h2 className="text-xs font-medium text-zinc-500 lg:text-sm lg:text-foreground dark:text-zinc-400">{previewing ? "Next week (preview)" : s.thisWeek}</h2>
             ) : (
-              <Link prefetch={false} href={altarHref(language)} className="text-xs font-medium text-amber-800 underline-offset-2 hover:underline lg:text-sm dark:text-amber-300">
+              <Link prefetch={false} href={altarHref(language, general)} className="text-xs font-medium text-amber-800 underline-offset-2 hover:underline lg:text-sm dark:text-amber-300">
                 {s.goToToday}
               </Link>
             )}
@@ -186,13 +197,15 @@ export function AltarView({
               {cap(fmt(selected, s.locale, { weekday: "long", month: "long", day: "numeric", year: "numeric" }))}
               {shown && !previewing && (
                 <AltarShareButton
-                  url={`${window.location.origin}${altarDayHref(language, selected)}`}
+                  url={`${window.location.origin}${altarDayHref(language, selected, general)}`}
                   title={shown.title ? `${s.pageTitle}: ${shown.title}` : s.pageTitle}
                   verse={shown.scripture_text}
                   reference={shown.scripture_ref}
                   day={selected}
                   language={language}
                   s={s}
+                  general={general}
+                  generalUrl={!general && isStaffEmail(user?.email) ? `${window.location.origin}${altarDayHref(language, selected, true)}` : undefined}
                 />
               )}
             </div>
@@ -212,7 +225,7 @@ export function AltarView({
                     <button type="button" className="underline" onClick={() => setShowEnglish(false)}>{s.hide}</button>
                   </p>
                 )}
-                <Devotional row={shown} s={ALTAR_STRINGS[shown.language]} />
+                <Devotional row={shown} s={ALTAR_STRINGS[shown.language]} general={general} />
               </>
             ) : fallback ? (
               <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-amber-300 p-5 dark:border-amber-800/60">
@@ -258,7 +271,7 @@ export function AltarView({
   );
 }
 
-function Devotional({ row, s }: { row: FamilyAltarDay; s: AltarStrings }) {
+function Devotional({ row, s, general }: { row: FamilyAltarDay; s: AltarStrings; general: boolean }) {
   const [copied, setCopied] = useState(false);
   const html = (md: string | null) => (md ? applyCitations(renderMarkdown(md)) : "");
   const prose = "chat-markdown prose prose-zinc max-w-none break-words dark:prose-invert prose-p:leading-relaxed";
@@ -277,7 +290,7 @@ function Devotional({ row, s }: { row: FamilyAltarDay; s: AltarStrings }) {
       `### ${s.prayerPoints}`,
       row.prayer_intro,
       row.prayer_points.map((p) => `- ${p}`).join("\n"),
-      `https://branhamsermons.ai${altarDayHref(row.language, row.day)}`,
+      `https://branhamsermons.ai${altarDayHref(row.language, row.day, general)}`,
     ]
       .filter(Boolean)
       .join("\n\n");

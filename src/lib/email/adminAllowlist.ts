@@ -9,3 +9,19 @@ export function isAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   return ADMIN_EMAILS.includes(email.toLowerCase());
 }
+
+const STAFF_DOMAIN = "@branhamsermons.ai";
+const STAFF_EMAILS = ["emeraldhenry3@gmail.com"];
+
+/**
+ * True for the team: any @branhamsermons.ai account, plus the addresses in
+ * STAFF_EMAILS. Sign-in verifies the address (Google or an emailed code), so
+ * the domain can't be claimed without its mailbox. Used for staff-only
+ * conveniences that expose nothing private (sharing the general-audience
+ * Family Altar); admin tools stay behind isAdminEmail.
+ */
+export function isStaffEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const e = email.toLowerCase();
+  return e.endsWith(STAFF_DOMAIN) || STAFF_EMAILS.includes(e);
+}

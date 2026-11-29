@@ -144,11 +144,23 @@ export const ALTAR_STRINGS = {
 
 export type AltarStrings = (typeof ALTAR_STRINGS)[AltarLanguage];
 
-export function altarHref(language: string): string {
-  return language === "es" || language === "fr" ? `/${language}/altar` : "/altar";
+/** The Family Altar page; `general` = the general-audience version (/altar/r, see general.ts). */
+export function altarHref(language: string, general = false): string {
+  const base = language === "es" || language === "fr" ? `/${language}/altar` : "/altar";
+  return general ? `${base}/r` : base;
 }
 
-/** One day's page, e.g. /altar/2026-10-12 — the link people share. */
-export function altarDayHref(language: string, day: string): string {
-  return `${altarHref(language)}/${day}`;
+/** One day's page, e.g. /altar/2026-10-12 (or /altar/r/2026-10-12) — the link people share. */
+export function altarDayHref(language: string, day: string, general = false): string {
+  return `${altarHref(language, general)}/${day}`;
 }
+
+/** Set by a visit to /altar/r: every Family Altar link then opens the general version (middleware). */
+export const ALTAR_VIEW_COOKIE = "altar-view";
+
+/** Link-preview and search description of the general version (no sermons in it). */
+export const GENERAL_META_DESCRIPTION: Record<AltarLanguage, string> = {
+  en: "A daily family devotional from Scripture: a reading, questions to talk about together, and prayer points.",
+  fr: "Une dévotion familiale quotidienne tirée des Écritures : une lecture, des questions à partager et des sujets de prière.",
+  es: "Un devocional familiar diario a partir de las Escrituras: una lectura, preguntas para conversar juntos y puntos de oración.",
+};

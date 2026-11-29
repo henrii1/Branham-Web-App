@@ -19,13 +19,15 @@ const TARGET_SIZE: Record<ImageTarget, ImageSize> = { story: "story", post: "pos
  * X, Telegram, email), copy link, More apps.
  */
 export function AltarShareButton({
-  url,
+  url: regularUrl,
   title,
   verse,
   reference,
   day,
   language,
   s,
+  general = false,
+  generalUrl,
 }: {
   url: string;
   title: string;
@@ -34,7 +36,17 @@ export function AltarShareButton({
   day: string;
   language: string;
   s: AltarStrings;
+  /** The general-audience version (/altar/r): its image has the filtered title. */
+  general?: boolean;
+  /**
+   * Staff only (isStaffEmail), on the regular page: the same day's /altar/r
+   * link. Adds a Regular / General switch that every option below follows.
+   */
+  generalUrl?: string;
 }) {
+  const [version, setVersion] = useState<"regular" | "general">("regular");
+  const asGeneral = general || version === "general";
+  const url = version === "general" && generalUrl ? generalUrl : regularUrl;
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
@@ -59,15 +71,15 @@ export function AltarShareButton({
     });
   }, []);
 
-  // A new day means new images.
+  // A new day (or version) means new images.
   useEffect(() => {
     images.current = {};
     Promise.resolve().then(() => setReady({}));
-  }, [day, language]);
+  }, [day, language, asGeneral]);
 
-  function loadImage(size: ImageSize): Promise<File> {
+  function loadImage(size: ImageSize, gen = asGeneral): Promise<File> {
     if (!images.current[size]) {
-      const p = fetch(`/api/altar/image?day=${day}&lang=${language}&format=${size}`)
+      const p = fetch(`/api/altar/image?day=${day}&lang=${language}&format=${size}${gen ? "&v=r" : ""}`)
         .then((r) => {
           if (!r.ok) throw new Error(`image ${r.status}`);
           return r.blob();
@@ -191,6 +203,35 @@ export function AltarShareButton({
       </button>
       {open && (
         <div role="menu" aria-label={s.shareTitle} className="absolute right-0 z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-zinc-200 bg-[var(--surface-base)] p-1.5 shadow-lg dark:border-zinc-700">
+          {generalUrl && !general && (
+            <div className="px-1.5 pt-1 pb-1.5">
+              <div role="group" aria-label="Version to share" className="flex gap-1 rounded-lg bg-zinc-100 p-0.5 text-xs dark:bg-zinc-800">
+                {(["regular", "general"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={version === v}
+                    onClick={() => {
+                      if (v === version) return;
+                      setVersion(v);
+                      images.current = {};
+                      setReady({});
+                      setImageError(false);
+                      setNote(null);
+                      loadImage("story", v === "general").catch(() => {});
+                      loadImage("post", v === "general").catch(() => {});
+                    }}
+                    className={`flex-1 rounded-md px-2 py-1 font-medium ${version === v ? "bg-[var(--surface-base)] text-foreground shadow-sm" : "text-zinc-500 dark:text-zinc-400"}`}
+                  >
+                    {v === "regular" ? "Regular" : "General"}
+                  </button>
+                ))}
+              </div>
+              <p className="px-1.5 pt-1.5 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
+                {version === "general" ? "For people who don’t know Brother Branham: no sermons, his name replaced (/altar/r)." : "The full devotion, with the sermons."}
+              </p>
+            </div>
+          )}
           <p className="px-3 pt-1.5 pb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">{canShareFiles ? s.shareImage : s.downloadImage}</p>
           <div className="grid grid-cols-3 gap-1.5 px-1.5 pb-1.5">
             {(["story", "post", "tiktok"] as const).map((target) => {

@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { INTERNAL_AUTH_HEADER } from "@/lib/security/requestHeaders";
 import { isSiteLang, parseAcceptLanguage, pickBrowserLanguage, SITE_LANG_COOKIE } from "@/lib/site/siteLanguage";
+import { ALTAR_VIEW_COOKIE } from "@/lib/altar/strings";
 
 type CookieOptions = Parameters<NextResponse["cookies"]["set"]>[2];
 
@@ -57,6 +58,28 @@ function buildHomeLanguageRedirect(request: NextRequest): NextResponse | null {
   return res;
 }
 
+/**
+ * A reader who opened the general-audience Family Altar (/altar/r, cookie set
+ * by that page) keeps it: /altar, /fr/altar, /es/altar and their day links go
+ * to the /r version. Every Family Altar link on the site works unchanged.
+ * Crawlers and link-preview fetchers get the page they asked for; "?full"
+ * shows the regular page (and that page clears the cookie).
+ */
+const ALTAR_PATH_RE = /^(\/(?:fr|es))?\/altar(\/\d{4}-\d{2}-\d{2})?\/?$/;
+
+function buildAltarViewRedirect(request: NextRequest): NextResponse | null {
+  if (request.method !== "GET" || request.cookies.get(ALTAR_VIEW_COOKIE)?.value !== "general") return null;
+  const m = request.nextUrl.pathname.match(ALTAR_PATH_RE);
+  if (!m || request.nextUrl.searchParams.has("full")) return null;
+  if (CRAWLER_RE.test(request.headers.get("user-agent") ?? "")) return null;
+  const url = request.nextUrl.clone();
+  url.pathname = `${m[1] ?? ""}/altar/r${m[2] ?? ""}`;
+  const res = NextResponse.redirect(url, 307);
+  res.headers.set("Cache-Control", "private, no-store");
+  res.headers.set("Vary", "Cookie");
+  return res;
+}
+
 function shouldForceHttps(request: NextRequest): boolean {
   if (process.env.NODE_ENV !== "production") {
     return false;
@@ -86,6 +109,9 @@ export async function updateSession(request: NextRequest) {
 
   const homeRedirect = buildHomeLanguageRedirect(request);
   if (homeRedirect) return homeRedirect;
+
+  const altarRedirect = buildAltarViewRedirect(request);
+  if (altarRedirect) return altarRedirect;
 
   const requestHeaders = new Headers(request.headers);
   const responseCookies = new Map<
