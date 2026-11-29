@@ -10,6 +10,7 @@ export function natureSeriesMetadata(lang: "en" | "es" | "fr"): Metadata {
   const description = seriesCopy(lang).metaDescription;
   const url = `${SITE_URL}${seriesPagePath(lang)}`;
   return {
+    robots: { index: true, follow: true },
     title: { absolute: title },
     description,
     alternates: {

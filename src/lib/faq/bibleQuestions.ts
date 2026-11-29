@@ -85,6 +85,7 @@ export function bibleQuestionsMetadata(lang: Lang): Metadata {
   const c = BIBLE_PAGE_COPY[lang];
   const url = `${SITE_URL}${bibleQuestionsHref(lang)}`;
   return {
+    robots: { index: true, follow: true },
     title: { absolute: c.metaTitle },
     description: c.metaDescription,
     alternates: {

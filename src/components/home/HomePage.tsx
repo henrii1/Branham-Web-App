@@ -22,6 +22,7 @@ export function buildHomeMetadata(lang: SiteLang): Metadata {
   return {
     title: { absolute: c.metaTitle },
     description: c.metaDescription,
+    robots: { index: true, follow: true },
     alternates: {
       canonical: url,
       languages: { en: SITE_URL, fr: `${SITE_URL}/fr`, es: `${SITE_URL}/es`, "x-default": SITE_URL },

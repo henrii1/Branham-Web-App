@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/email/adminAllowlist";
 import { SendEmailForm } from "@/components/admin/SendEmailForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function SendEmailPage() {
   const supabase = await createClient();

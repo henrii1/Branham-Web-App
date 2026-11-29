@@ -21,6 +21,7 @@ export function buildLinksMetadata(lang: LinksLang): Metadata {
   const c = LINKS_COPY[lang];
   const url = `${SITE_URL}${linksHref(lang)}`;
   return {
+    robots: { index: true, follow: true },
     title: { absolute: c.metaTitle },
     description: c.tagline,
     alternates: {

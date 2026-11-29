@@ -67,9 +67,13 @@ export const metadata: Metadata = {
   },
   description: POSITIONING.en.medium,
   keywords: SITE_KEYWORDS,
+  // Pages are indexable unless they say otherwise; private pages (auth,
+  // profile, admin, conversations, shares, the general Family Altar) opt out.
+  // This was noindex until 2026-11-30, which hid every page that didn't
+  // override it: the home page, links, /faq/bible and /faq/nature.
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
   },
 };
 

@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+
+/** Sign-in, sign-up, onboarding and profile: never in search results. */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default function AuthLayout({
   children,
 }: {
