@@ -7,6 +7,7 @@
 import { postprocessChatResponse } from "@/lib/markdown/chatPostprocess";
 import { postprocessRag } from "@/lib/markdown/ragPostprocess";
 import { stripAnswerPrefix } from "@/lib/utils/answerDedup";
+import { SITE_NAME } from "@/lib/site/site";
 
 export const FAQ_LANGUAGES = ["en", "es", "fr"] as const;
 export type FaqLanguage = (typeof FAQ_LANGUAGES)[number];
@@ -70,7 +71,7 @@ export function faqMetaDescription(answerMarkdown: string): string {
 }
 
 export function faqMetaTitle(querySummary: string | null, question: string): string {
-  return `${querySummary?.trim() || question} | BranhamSermons.ai`;
+  return `${querySummary?.trim() || question} | ${SITE_NAME}`;
 }
 
 /** Clean a raw /api/chat answer the way the seed script did before storing. */

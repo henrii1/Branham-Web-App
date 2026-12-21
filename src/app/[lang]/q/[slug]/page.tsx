@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import {
   fetchAdjacentSeoPages,
@@ -10,8 +10,8 @@ import {
 import { SeoShell } from "@/components/seo/SeoShell";
 import { renderMarkdown } from "@/lib/markdown/render";
 import { postprocessChatResponse } from "@/lib/markdown/chatPostprocess";
+import { SITE_NAME, SITE_URL, siteTitle, FEATURES, SITES } from "@/lib/site/site";
 
-const SITE_URL = "https://branhamsermons.ai";
 
 const SUPPORTED_LANGS = ["es", "fr"] as const;
 type SupportedLang = (typeof SUPPORTED_LANGS)[number];
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const page = await fetchSeoPage(slug, l);
   if (!page) return { title: "Not Found" };
 
-  const title = page.meta_title || `${page.question} | BranhamSermons.ai`;
+  const title = siteTitle(page.meta_title || `${page.question} | ${SITE_NAME}`);
   const description =
     page.meta_description || stripMarkdownToPlain(page.answer_markdown).slice(0, 155);
   const canonicalUrl = `${SITE_URL}/${l}/q/${slug}`;
@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url: canonicalUrl,
       type: "article",
-      siteName: "BranhamSermons.ai",
+      siteName: SITE_NAME,
     },
     twitter: {
       card: "summary_large_image",
@@ -102,6 +102,8 @@ export default async function LocalizedSeoQuestionPage({ params }: PageProps) {
 
   if (!page) notFound();
   const followupKind = await fetchFollowupKind(page.group_id);
+  // The nature series moved to Biblevangel: its pages redirect there, permanently.
+  if (followupKind === "nature" && !FEATURES.natureSeries) permanentRedirect(`${SITES.biblevangel.url}/${l}/q/${slug}`);
   const series = followupKind === "nature" ? await fetchNatureSeriesPosition(slug, l) : null;
 
   const canonicalUrl = `${SITE_URL}/${l}/q/${slug}`;
@@ -110,7 +112,7 @@ export default async function LocalizedSeoQuestionPage({ params }: PageProps) {
   const answerPlain = stripMarkdownToPlain(page.answer_markdown);
   const ogImageUrl = `${canonicalUrl}/opengraph-image`;
 
-  const appOrg = { "@type": "Organization", name: "BranhamSermons.ai", url: SITE_URL };
+  const appOrg = { "@type": "Organization", name: SITE_NAME, url: SITE_URL };
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -126,7 +128,7 @@ export default async function LocalizedSeoQuestionPage({ params }: PageProps) {
     author: appOrg,
     publisher: {
       "@type": "Organization",
-      name: "BranhamSermons.ai",
+      name: SITE_NAME,
       url: SITE_URL,
       logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png`, width: 1024, height: 1024 },
     },

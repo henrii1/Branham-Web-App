@@ -9,6 +9,10 @@
     "preview:local": "opennextjs-cloudflare build && opennextjs-cloudflare preview --port 8787 --local-upstream localhost:8787",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "dev:biblevangel": "NEXT_PUBLIC_SITE=biblevangel next dev --turbopack",
+    "build:biblevangel": "NEXT_PUBLIC_SITE=biblevangel next build --webpack",
+    "preview:biblevangel": "NEXT_PUBLIC_SITE=biblevangel opennextjs-cloudflare build && opennextjs-cloudflare preview --env biblevangel --port 8787 --local-upstream localhost:8787",
+    "deploy:biblevangel": "NEXT_PUBLIC_SITE=biblevangel opennextjs-cloudflare build && opennextjs-cloudflare deploy --env biblevangel",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "eslint",
     "start": "next start"

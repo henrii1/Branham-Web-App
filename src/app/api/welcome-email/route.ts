@@ -70,6 +70,11 @@ export async function POST() {
     return Response.json({ ok: true, sent: false, reason: "missing_email" });
   }
 
+  // Accounts made on Biblevangel get no BranhamSermons.ai welcome email.
+  if (user.user_metadata?.signup_site === "biblevangel") {
+    return Response.json({ ok: true, sent: false, reason: "other_site" });
+  }
+
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("language, welcome_email_sent_at")

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { fetchPublishedPageIndex } from "@/lib/db/seo-queries";
+import { FEATURES, SITE_URL } from "@/lib/site/site";
 
-const SITE_URL = "https://branhamsermons.ai";
 
 // Rendered per request, not prerendered at build: FAQ entries are added
 // from the admin UI, and a build-time sitemap would leave them out until
@@ -37,63 +37,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly", fresh = true) => ({
+    url: `${SITE_URL}${path}`,
+    ...(fresh ? { lastModified: new Date() } : {}),
+    changeFrequency,
+    priority,
+  });
+  const allLangs = (path: string) => [path, `/es${path}`, `/fr${path}`];
+
   return [
-    // The home page (evangelism first), in each language.
-    ...(["", "/fr", "/es"] as const).map((path) => ({
-      url: `${SITE_URL}${path}`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: path ? 0.9 : 1.0,
-    })),
-    {
-      url: `${SITE_URL}/chat`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/faq`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/es/faq`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/fr/faq`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    ...(["/about", "/es/about", "/fr/about"] as const).map((path) => ({
-      url: `${SITE_URL}${path}`,
-      changeFrequency: "yearly" as const,
-      priority: 0.5,
-    })),
-    // The links page (social media bios).
-    ...(["/links", "/es/links", "/fr/links"] as const).map((path) => ({
-      url: `${SITE_URL}${path}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.4,
-    })),
+    // Home: the evangelism page in each language (Biblevangel), or the chat (BranhamSermons.ai).
+    ...(FEATURES.homePage ? ["", "/fr", "/es"].map((p) => page(p, p ? 0.9 : 1.0, "weekly")) : [page("", 1.0, "weekly")]),
+    ...(FEATURES.homePage ? [page("/chat", 0.9, "weekly")] : []),
+    ...(FEATURES.doctrinalFaq ? allLangs("/faq").map((p, i) => page(p, i ? 0.8 : 0.9, "weekly")) : []),
+    ...allLangs("/about").map((p) => page(p, 0.5, "yearly", false)),
+    ...(FEATURES.linksPage ? allLangs("/links").map((p) => page(p, 0.4, "monthly", false)) : []),
+    ...(FEATURES.contactForm ? allLangs("/contact").map((p) => page(p, 0.3, "yearly", false)) : []),
     // The Christianity Seen in Nature series page.
-    ...(["/faq/nature", "/es/faq/nature", "/fr/faq/nature"] as const).map((path) => ({
-      url: `${SITE_URL}${path}`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
+    ...(FEATURES.natureSeries ? allLangs("/faq/nature").map((p) => page(p, 0.8, "weekly")) : []),
     // Every Bible question by topic.
-    ...(["/faq/bible", "/es/faq/bible", "/fr/faq/bible"] as const).map((path) => ({
-      url: `${SITE_URL}${path}`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
+    ...allLangs("/faq/bible").map((p) => page(p, 0.8, "weekly")),
+    // The Family Altar.
+    ...allLangs("/altar").map((p) => page(p, 0.7, "weekly")),
     ...enEntries,
     ...esEntries,
     ...frEntries,

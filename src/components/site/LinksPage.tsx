@@ -14,8 +14,11 @@ import { bibleQuestionsHref, chatHref } from "@/lib/site/home";
 import { homeHref } from "@/lib/site/siteLanguage";
 import { CONTACT_EMAIL, SOCIAL_LINKS, WHATSAPP_CHANNEL_URL, YOUTUBE_CHANNEL_URL } from "@/lib/site/social";
 import { LINKS_COPY, linksHref, type LinksLang } from "@/lib/site/links";
+import { FEATURES, SITE_NAME, SITE_URL, contactHref } from "@/lib/site/site";
+import { FOLLOW_COPY } from "@/lib/site/follow";
+import { FOLLOW_KEYS } from "@/lib/site/social";
+import { SOCIAL_NAMES, socialIcon } from "@/components/site/FollowUs";
 
-const SITE_URL = "https://branhamsermons.ai";
 
 export function buildLinksMetadata(lang: LinksLang): Metadata {
   const c = LINKS_COPY[lang];
@@ -28,7 +31,7 @@ export function buildLinksMetadata(lang: LinksLang): Metadata {
       canonical: url,
       languages: { en: `${SITE_URL}/links`, es: `${SITE_URL}/es/links`, fr: `${SITE_URL}/fr/links`, "x-default": `${SITE_URL}/links` },
     },
-    openGraph: { title: "BranhamSermons.ai", description: c.tagline, url, type: "website", siteName: "BranhamSermons.ai", locale: lang },
+    openGraph: { title: SITE_NAME, description: c.tagline, url, type: "website", siteName: SITE_NAME, locale: lang },
   };
 }
 
@@ -100,13 +103,17 @@ export function LinksPage({ lang, natureCount }: { lang: LinksLang; natureCount:
       ),
     },
   ];
+  // Biblevangel: no sermon search, no WhatsApp channel, a contact page instead of the email.
+  if (!FEATURES.sermonSearch) paths.splice(paths.findIndex((p) => p.href === chatHref("sermons")), 1);
   const socials = [
     { label: "Instagram", href: SOCIAL_LINKS.instagram, icon: <InstagramIcon /> },
     { label: "Facebook", href: SOCIAL_LINKS.facebook, icon: <FacebookIcon /> },
     { label: "TikTok", href: SOCIAL_LINKS.tiktok, icon: <TikTokIcon /> },
     { label: "X", href: SOCIAL_LINKS.x, icon: <XIcon /> },
     { label: "YouTube", href: YOUTUBE_CHANNEL_URL, icon: <YouTubeIcon /> },
-    { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, icon: <MailIcon /> },
+    FEATURES.contactForm
+      ? { label: c.contact, href: contactHref(lang), icon: <MailIcon /> }
+      : { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, icon: <MailIcon /> },
   ];
 
   return (
@@ -123,14 +130,15 @@ export function LinksPage({ lang, natureCount }: { lang: LinksLang; natureCount:
             </div>
             <header className="mt-2 flex flex-col items-center text-center">
               <Image src="/logo.png" alt="" width={76} height={76} priority className="h-[76px] w-[76px] rounded-[22px] bg-white p-1.5 shadow-sm" />
-              <h1 className="font-display mt-4 text-[2rem] leading-none">BranhamSermons.ai</h1>
+              <h1 className="font-display mt-4 text-[2rem] leading-none">{SITE_NAME}</h1>
               <p className="mt-2.5 max-w-[21rem] text-[15px] leading-snug text-pretty text-[#edf0e8]/85">{c.tagline}</p>
             </header>
           </div>
         </div>
         <div className="mx-auto flex w-full max-w-[28rem] flex-col px-4 pb-10">
 
-        {/* The main way to stay connected. */}
+        {/* The main way to stay connected: the WhatsApp channel (BranhamSermons.ai) or our socials (Biblevangel). */}
+        {FEATURES.whatsappChannel ? (
         <a
           href={WHATSAPP_CHANNEL_URL}
           target="_blank"
@@ -143,10 +151,26 @@ export function LinksPage({ lang, natureCount }: { lang: LinksLang; natureCount:
             <span className="text-[13px] text-white/85">{c.channelNote}</span>
           </span>
         </a>
+        ) : (
+          <div className="relative -mt-5 rounded-2xl bg-[#1f7a4c] px-4 py-3.5 text-white shadow-lg shadow-black/20">
+            <p className="text-[15.5px] font-semibold">{FOLLOW_COPY[lang].title}</p>
+            <p className="text-[13px] text-white/85">{FOLLOW_COPY[lang].note}</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {FOLLOW_KEYS.map((k) => (
+                <li key={k}>
+                  <a href={SOCIAL_LINKS[k]} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-3.5 text-[14px] font-medium text-[#1f7a4c] hover:bg-[#edf0e8]">
+                    {socialIcon(k, "h-[18px] w-[18px]")}
+                    {SOCIAL_NAMES[k]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <TodayVerse lang={lang} copy={{ label: c.todayLabel, open: c.openDevotion, preparing: c.preparing }} />
 
-        <SiteTour
+        {FEATURES.siteTour && <SiteTour
           lang={lang}
           className="group mt-5 flex items-center gap-3.5 rounded-2xl border border-zinc-200 p-2 pr-4 text-left transition-colors hover:border-[var(--series-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--series-accent)] dark:border-zinc-800"
         >
@@ -155,7 +179,7 @@ export function LinksPage({ lang, natureCount }: { lang: LinksLang; natureCount:
             <span className="text-[15.5px] font-medium text-foreground group-hover:underline group-hover:decoration-[var(--series-accent)] group-hover:underline-offset-4">{TOUR_COPY[lang].label}</span>
             <span className="text-[13.5px] leading-snug text-zinc-500 dark:text-zinc-400">{TOUR_COPY[lang].note}</span>
           </span>
-        </SiteTour>
+        </SiteTour>}
 
         <nav aria-label={c.metaTitle} className="mt-7">
           <ul className="flex flex-col border-t border-zinc-200 dark:border-zinc-800">

@@ -10,6 +10,7 @@ import type { ThemePreference } from "@/lib/theme";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { saveSearchMode, type SearchMode } from "@/lib/chat/searchMode";
+import { CONTACT_EMAIL, FEATURES, contactHref } from "@/lib/site/site";
 
 // Admin-only, loaded on demand: the full Add-to-FAQ flow, started from scratch.
 const AddToFaqModal = dynamic(() => import("@/components/admin/faq/AddToFaqModal").then((m) => ({ default: m.AddToFaqModal })), { ssr: false });
@@ -128,23 +129,23 @@ export function ProfileContent({
         />
       </div>
 
-      <DefaultSearch initial={currentSearchMode} />
+      {FEATURES.sermonSearch && <DefaultSearch initial={currentSearchMode} />}
 
       <div className="rounded-2xl border border-zinc-200 bg-[var(--surface-soft)] p-5 shadow-sm dark:border-zinc-700">
         <h2 className="font-display text-xl text-foreground">Need help?</h2>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Reach us at{" "}
           <a
-            href="mailto:info@branhamsermons.ai"
+            href={contactHref("en")}
             className="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-500 dark:text-zinc-100 dark:decoration-zinc-600"
           >
-            info@branhamsermons.ai
+            {FEATURES.contactForm ? "our contact page" : CONTACT_EMAIL}
           </a>{" "}
           for account support, feedback, or feature requests.
         </p>
       </div>
 
-      {isAdmin && (
+      {isAdmin && FEATURES.admin && (
         <div className="space-y-3">
           <Link
             href="/admin/send-email"
@@ -297,7 +298,7 @@ function DeleteAccount({ email }: { email: string }) {
       window.location.href = "/";
     } catch {
       setError(
-        "Your account couldn't be deleted. Nothing was changed. Please try again, or email info@branhamsermons.ai.",
+        `Your account couldn't be deleted. Nothing was changed. Please try again, or ${FEATURES.contactForm ? "write to us through the contact page" : `email ${CONTACT_EMAIL}`}.`,
       );
       setDeleting(false);
     }

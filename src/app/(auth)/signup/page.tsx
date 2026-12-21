@@ -1,6 +1,7 @@
 import { AuthForm } from "@/components/auth/AuthForm";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { SITE_NAME } from "@/lib/site/site";
 
 export default async function SignupPage({
   searchParams,
@@ -21,7 +22,7 @@ export default async function SignupPage({
           Create your account
         </h1>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Join BranhamSermons.ai to save your conversations
+          Join {SITE_NAME} to save your conversations
         </p>
       </div>
 

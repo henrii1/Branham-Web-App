@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { OnboardingPreferencesForm } from "@/components/auth/OnboardingPreferencesForm";
 import { SignOutButton } from "./SignOutButton";
+import { SITE_NAME } from "@/lib/site/site";
 
 export default async function LanguageSelectionPage({
   searchParams,
@@ -25,7 +26,7 @@ export default async function LanguageSelectionPage({
           Choose your language
         </h1>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Select your preferred language for BranhamSermons.ai
+          Select your preferred language for {SITE_NAME}
         </p>
       </div>
 

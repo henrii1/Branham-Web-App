@@ -7,7 +7,9 @@
 // painted gradient whose colours change every day (DAY_PALETTES). No photo:
 // WhatsApp drops link-preview images over ~300 KB, and a photo PNG is ~900 KB.
 
-const SITE = "https://branhamsermons.ai";
+import { SITE as SITE_INFO } from "@/lib/site/site";
+
+const SITE = SITE_INFO.url;
 
 export type AltarImageFormat = "og" | "post" | "story";
 
@@ -17,8 +19,8 @@ export const ALTAR_IMAGE_SIZES: Record<AltarImageFormat, { width: number; height
   story: { width: 1080, height: 1920 },
 };
 export const ALTAR_OG_SIZE = ALTAR_IMAGE_SIZES.og;
-export const ALTAR_OG_BRAND = "BranhamSermons.ai";
-export const ALTAR_IMAGE_DOMAIN = "branhamsermons.ai";
+export const ALTAR_OG_BRAND = SITE_INFO.name;
+export const ALTAR_IMAGE_DOMAIN = SITE_INFO.host;
 
 export interface AltarOgContent {
   /** "Family Altar" in the page's language. */

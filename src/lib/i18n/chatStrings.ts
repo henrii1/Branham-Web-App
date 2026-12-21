@@ -1,3 +1,5 @@
+import { IS_BIBLEVANGEL, SITE_NAME } from "@/lib/site/site";
+
 const CHAT_STRINGS = {
   en: {
     // Chat UI
@@ -376,6 +378,28 @@ const CHAT_STRINGS = {
 type ChatLang = keyof typeof CHAT_STRINGS;
 export type ChatStrings = (typeof CHAT_STRINGS)[ChatLang];
 
+/** Biblevangel's wording where it differs (no sermon search, no Brother Branham). */
+const BIBLEVANGEL_STRINGS: Record<ChatLang, Partial<Record<keyof ChatStrings, unknown>>> = {
+  en: {
+    aboutLink: `About ${SITE_NAME}`,
+    guestHistoryDesc: `Sign up to save your ${SITE_NAME} conversations and return to them later.`,
+    sensitiveBannerText: "Not for personal or sensitive questions — talk to a pastor or someone you trust. Use it to study Scripture.",
+    popularQuestions: "Bible Questions",
+  },
+  es: {
+    aboutLink: `Acerca de ${SITE_NAME}`,
+    sensitiveBannerText: "No es para preguntas personales o delicadas — hable con un pastor o con alguien de confianza. Úselo para estudiar las Escrituras.",
+    popularQuestions: "Preguntas bíblicas",
+  },
+  fr: {
+    aboutLink: `À propos de ${SITE_NAME}`,
+    sensitiveBannerText: "Pas pour les questions personnelles ou sensibles — parlez à un pasteur ou à une personne de confiance. Utilisez-le pour étudier les Écritures.",
+    popularQuestions: "Questions bibliques",
+  },
+};
+
 export function getChatStrings(lang: string): ChatStrings {
-  return CHAT_STRINGS[lang as ChatLang] ?? CHAT_STRINGS.en;
+  const base = CHAT_STRINGS[lang as ChatLang] ?? CHAT_STRINGS.en;
+  if (!IS_BIBLEVANGEL) return base;
+  return { ...base, ...BIBLEVANGEL_STRINGS[(lang in CHAT_STRINGS ? lang : "en") as ChatLang] } as ChatStrings;
 }

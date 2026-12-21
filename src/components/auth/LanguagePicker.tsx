@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { FEATURES, SITE_ID } from "@/lib/site/site";
 import {
   LANGUAGES,
   SUPPORTED_LANGUAGES,
@@ -97,8 +98,14 @@ export function LanguagePicker({
     }
 
     if (redirectTo) {
+      // signup_site: which site the account was made on. Biblevangel accounts
+      // get no BranhamSermons.ai welcome or bulk email. Written once: if the
+      // account already has one (onboarding run again, or on the other site),
+      // it's kept.
+      const { data: current } = await supabase.auth.getUser();
+      const signupSite = current.user?.user_metadata?.signup_site ?? SITE_ID;
       const { error: metaError } = await supabase.auth.updateUser({
-        data: { onboarding_completed: true },
+        data: { onboarding_completed: true, signup_site: signupSite },
       });
 
       if (metaError) {
@@ -176,7 +183,7 @@ export function LanguagePicker({
                     selected={selected}
                     saving={saving}
                     onSelect={handleSelect}
-                    tooltip={CORPUS_TOOLTIPS[lang.code]}
+                    tooltip={FEATURES.sermonSearch ? CORPUS_TOOLTIPS[lang.code] : undefined}
                   />
                 ))}
               </div>

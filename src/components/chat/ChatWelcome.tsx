@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ChatStrings } from "@/lib/i18n/chatStrings";
 import { searchAnswered, type BibleQuestionSet } from "@/lib/faq/useBibleQuestions";
 import { bibleQuestionsHref } from "@/lib/site/home";
+import { TodayAltarCard } from "@/components/altar/TodayAltarCard";
 
 const qHref = (lang: string, slug: string) => (lang === "es" || lang === "fr" ? `/${lang}/q/${slug}` : `/q/${slug}`);
 
@@ -73,7 +74,8 @@ export function BibleWelcome({ strings, lang, questions }: { strings: ChatString
 
 /**
  * A new chat in sermon search: what it is, what a citation looks like,
- * three questions to try (sent on tap), and the Bible questions one tap away.
+ * today's Family Altar, two questions to try (sent on tap), and the Bible
+ * questions one tap away.
  */
 export function SermonWelcome({ strings, lang, bibleCount, onAsk }: { strings: ChatStrings; lang: string; bibleCount: number | null; onAsk: (q: string) => void }) {
   return (
@@ -85,9 +87,13 @@ export function SermonWelcome({ strings, lang, bibleCount, onAsk }: { strings: C
         <span className="citation-pill">THE REVELATION OF JESUS CHRIST — 60-1204M: ¶200</span>
       </p>
       <div className="mt-7 w-full max-w-[36rem]">
+        {/* Today's Family Altar, just above the questions to try. */}
+        <div className="mb-6">
+          <TodayAltarCard language={lang} />
+        </div>
         <h2 className="text-[14px] font-semibold text-foreground">{strings.tryAsking}</h2>
         <ul className="mt-2.5 flex flex-col gap-2">
-          {strings.sermonExamples.map((q) => (
+          {strings.sermonExamples.slice(0, 2).map((q) => (
             <li key={q}>
               <button
                 type="button"

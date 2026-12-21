@@ -1,14 +1,14 @@
 /**
  * Videos for the home page's "Stories from creation". Server only.
  *
- * The home page shows the Nature Series (FEATURED_VIDEOS, in series order);
- * everything else on the channel is one tap away ("More on YouTube"), since
- * later uploads won't all be about nature. If FEATURED_VIDEOS is emptied, the
- * channel's first three uploads are shown instead. Sources, best first:
+ * The home page shows the channel's three newest uploads, newest first, so
+ * each new film (made under the Biblevangel name) pushes out the oldest; the
+ * rest are one tap away ("More on YouTube"). If YouTube can't be reached, the
+ * pinned Nature Series (FEATURED_VIDEOS) is shown instead. Sources, best first:
  *  - YOUTUBE_API_KEY set (optional secret): the YouTube Data API lists
  *    every upload on the channel (up to MAX_RANKED).
  *  - otherwise the channel's public feed (only the 15 newest uploads), which
- *    is why the featured videos carry their own title and Short flag.
+ *    is enough for the newest three.
  * Shorts (vertical) are flagged so the page can show them upright. With no
  * videos at all, the page shows an invitation to subscribe. Never throws.
  */
@@ -26,9 +26,8 @@ export interface YouTubeVideo {
 }
 
 /**
- * The videos shown, in this order (ids from youtube.com/watch?v=ID or /shorts/ID).
- * Title and Short flag are fallbacks for when the feed no longer lists a video;
- * the live title wins. Empty: the channel's first three uploads.
+ * Shown only when YouTube can't be reached (ids from youtube.com/watch?v=ID or
+ * /shorts/ID), with their stored title and Short flag.
  */
 export const FEATURED_VIDEOS: { id: string; title: string; short: boolean }[] = [
   { id: "dmhINwMo5yQ", title: "Baby Turtles Follow the Wrong Light 🐢🌙 | The Nature Series Part 1", short: true },
@@ -133,7 +132,7 @@ export function firstUploads(videos: YouTubeVideo[]): YouTubeVideo[] {
   return [...videos].sort((a, b) => a.published.localeCompare(b.published));
 }
 
-/** The videos to show: the featured ones, else the channel's first uploads. Never throws. */
+/** The videos to show: the channel's newest uploads, else the pinned ones. Never throws. */
 export async function fetchHomeVideos(): Promise<YouTubeVideo[]> {
   return fetchChannelVideos();
 }
@@ -155,13 +154,18 @@ async function fetchChannelVideos(): Promise<YouTubeVideo[]> {
       /* YouTube unreachable */
     }
   }
-  if (FEATURED_VIDEOS.length) {
-    const known = new Map(all.map((v) => [v.id, v]));
-    return FEATURED_VIDEOS.slice(0, HOME_VIDEO_COUNT).map(
-      (f) => known.get(f.id) ?? { ...f, likes: 0, views: 0, published: "" },
-    );
-  }
-  return firstUploads(all).slice(0, HOME_VIDEO_COUNT);
+  // The newest uploads, so films made under the Biblevangel name replace the
+  // first ones (which carry the BranhamSermons.ai mark) as they come out.
+  // Uploads about BranhamSermons.ai itself (its welcome video) aren't for this page.
+  const newest = latestUploads(all.filter((v) => !/branham/i.test(v.title))).slice(0, HOME_VIDEO_COUNT);
+  if (newest.length) return newest;
+  // YouTube unreachable: the pinned Nature Series, from their stored titles.
+  return FEATURED_VIDEOS.slice(0, HOME_VIDEO_COUNT).map((f) => ({ ...f, likes: 0, views: 0, published: "" }));
+}
+
+/** Newest upload first. Exported for testing. */
+export function latestUploads(videos: YouTubeVideo[]): YouTubeVideo[] {
+  return [...videos].sort((a, b) => b.published.localeCompare(a.published));
 }
 
 export const youtubeThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;

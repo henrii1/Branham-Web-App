@@ -29,5 +29,28 @@
       "pattern": "www.branhamsermons.ai/*",
       "zone_name": "branhamsermons.ai"
     }
-  ]
+  ],
+  // Biblevangel: the same code built with NEXT_PUBLIC_SITE=biblevangel
+  // (npm run deploy:biblevangel). Its own Worker, no Family Altar cron (the
+  // devotionals come from BranhamSermons.ai's run), and Cloudflare Email
+  // Sending for the contact form.
+  "env": {
+    "biblevangel": {
+      "name": "biblevangel",
+      "triggers": { "crons": [] },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "biblevangel"
+        }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "routes": [
+        { "pattern": "biblevangel.org/*", "zone_name": "biblevangel.org" },
+        { "pattern": "www.biblevangel.org/*", "zone_name": "biblevangel.org" },
+        { "pattern": "bibleevangel.org/*", "zone_name": "bibleevangel.org" },
+        { "pattern": "www.bibleevangel.org/*", "zone_name": "bibleevangel.org" }
+      ]
+    }
+  }
 }

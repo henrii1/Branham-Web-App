@@ -682,6 +682,30 @@ html:has(.app-screen) {
   border-color: #2f3e35;
 }
 
+/* Biblevangel: References + Reader Note closed behind a drop-down (lib/markdown/collapseReferences.ts). */
+.chat-markdown details.answer-references {
+  margin-top: 1.5em;
+  border-top: 1px solid #dde5dc;
+  padding-top: 0.75em;
+}
+.dark .chat-markdown details.answer-references {
+  border-color: #2f3e35;
+}
+.chat-markdown details.answer-references > summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: 0.875em;
+  font-weight: 600;
+  color: var(--color-zinc-500);
+  list-style-position: inside;
+}
+.chat-markdown details.answer-references > summary:hover {
+  color: var(--foreground);
+}
+.chat-markdown details.answer-references[open] > summary {
+  margin-bottom: 0.5em;
+}
+
 /* Tighten spacing around blockquotes in chat (for Quotes sections) */
 .chat-markdown blockquote {
   margin-top: 0.5em;

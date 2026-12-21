@@ -1,6 +1,6 @@
 import { fetchPublishedPageIndex, type SeoPageIndexRow } from "@/lib/db/seo-queries";
+import { IS_BIBLEVANGEL, SITE_NAME, SITE_URL } from "@/lib/site/site";
 
-const SITE_URL = "https://branhamsermons.ai";
 
 /**
  * Strip markdown to a short plain-text snippet suitable for the `: notes`
@@ -22,55 +22,66 @@ function snippet(md: string, maxChars = 160): string {
 }
 
 function buildLlmsTxt(pages: SeoPageIndexRow[]): string {
-  const intro = [
-    "# BranhamSermons.ai",
+  const questionLines = pages.map((p) => `- [${p.question}](${SITE_URL}/q/${p.slug}): ${snippet(p.meta_description ?? p.question)}`);
+  return [...(IS_BIBLEVANGEL ? biblevangelIntro() : branhamIntro()), ...questionLines, "", ...(IS_BIBLEVANGEL ? biblevangelResources() : branhamResources()), "", "## Optional", "", `- [Sitemap](${SITE_URL}/sitemap.xml): Machine-readable URL index.`, ""].join("\n");
+}
+
+function branhamIntro(): string[] {
+  return [
+    `# ${SITE_NAME}`,
     "",
-    "> BranhamSermons.ai (also known as Branham Sermons Assistant and Branham Sermons AI) is a free place to explore faith, study the Bible and search the sermons of William Marrion Branham. For anyone, whatever they believe, Christianity Seen in Nature is a series on what creation shows about God. For Christians, Bible search answers questions about Scripture from Scripture. For anyone looking into William Branham, Sermon search finds what he preached, with every quote cited by sermon date and paragraph.",
+    `> ${SITE_NAME} (also known as Branham Sermons Assistant and Branham Sermons AI) is a free place to search the sermons of William Marrion Branham and study the Bible. Sermon search finds what he preached, with every quote cited by sermon date and paragraph. Bible search answers questions about Scripture from Scripture.`,
     "",
-    "Where to start: the home page at `/` (also `/fr`, `/es`); Christianity Seen in Nature at `/faq/nature` (a series read in order); Bible Questions Answered at `/faq/bible` (every Bible question by topic); Bible search at `/chat?mode=bible`; Sermon search at `/chat?mode=sermons`; Questions of Faith (prepared answers) at `/faq`; a daily Family Altar devotion at `/altar`; all links at `/links`. Answer pages exist at `/q/{slug}` and are linked below; follow-up questions happen in the chat at `/chat`.",
+    "Where to start: the chat at `/` (Sermon search; Bible search at `/chat?mode=bible`); Questions of Faith (prepared answers) at `/faq`; Bible Questions Answered at `/faq/bible`; a daily Family Altar devotion at `/altar`. Answer pages exist at `/q/{slug}` and are linked below.",
     "",
     "## Supported Languages",
     "",
-    "The assistant is fully multilingual. Answers, sermon passages, and the chat interface are available in the following languages:",
+    "- **English** — full corpus (~1,200 sermons indexed). Chat at `/`; FAQ at `/faq`.",
+    "- **Spanish (Español)** — 385 sermons indexed. FAQ at `/es/faq`; answer pages at `/es/q/{slug}`.",
+    "- **French (Français)** — 359 sermons indexed. FAQ at `/fr/faq`; answer pages at `/fr/q/{slug}`.",
     "",
-    "- **English** — full corpus (~1,200 sermons indexed). Chat at `/chat`; FAQ at `/faq`.",
-    "- **Spanish (Español)** — 385 sermons indexed. Chat at `/chat`; FAQ at `/es/faq`; answer pages at `/es/q/{slug}`.",
-    "- **French (Français)** — 359 sermons indexed. Chat at `/chat`; FAQ at `/fr/faq`; answer pages at `/fr/q/{slug}`.",
-    "",
-    "Language is detected from the user's profile or can be set interactively. Crawlers and LLMs indexing Spanish or French content should include the `/es/` and `/fr/` URL prefixes.",
-    "",
-  ];
-
-  const questionLines = pages.map((p) => {
-    const note = snippet(p.meta_description ?? p.question);
-    return `- [${p.question}](${SITE_URL}/q/${p.slug}): ${note}`;
-  });
-
-  const sections: string[] = [
-    ...intro,
     "## Questions of Faith",
     "",
-    ...questionLines,
-    "",
+  ];
+}
+
+function branhamResources(): string[] {
+  return [
     "## Resources",
     "",
-    `- [Home](${SITE_URL}/): Start here: what nature shows about God, Bible answers and the daily devotion, and the sermon search. Also at /fr and /es.`,
+    `- [Chat](${SITE_URL}/): Sermon search (William Branham's sermons, every quote cited) and Bible search, in English, Spanish or French.`,
+    `- [Questions of Faith](${SITE_URL}/faq): Prepared answers, Bible and doctrinal. Also at /es/faq and /fr/faq.`,
     `- [Bible Questions Answered](${SITE_URL}/faq/bible): Every Bible question already answered, by topic. Also at /es/faq/bible and /fr/faq/bible.`,
-    `- [Christianity Seen in Nature](${SITE_URL}/faq/nature): What creation shows about God, for anyone whatever they believe; read in order. Also at /es/faq/nature and /fr/faq/nature.`,
-    `- [Chat](${SITE_URL}/chat): Bible search (answers from Scripture) and Sermon search (William Branham's sermons, every quote cited), in English, Spanish or French.`,
-    `- [Questions of Faith — English](${SITE_URL}/faq): Browse the full set of curated Q&A pages in English.`,
-    `- [Questions of Faith — Spanish / Preguntas de fe](${SITE_URL}/es/faq): Curated Q&A pages in Spanish.`,
-    `- [Questions of Faith — French / Questions de foi](${SITE_URL}/fr/faq): Curated Q&A pages in French.`,
     `- [Family Altar](${SITE_URL}/altar): A short daily devotion for families. Also at /es/altar and /fr/altar.`,
-    `- [About](${SITE_URL}/about): What the site is, where to start, and what it is not (not a church or a pastor, not a replacement for the full sermons). Also at /es/about and /fr/about.`,
+    `- [About](${SITE_URL}/about): What the site is, where to start, and what it is not. Also at /es/about and /fr/about.`,
+  ];
+}
+
+function biblevangelIntro(): string[] {
+  return [
+    `# ${SITE_NAME}`,
     "",
-    "## Optional",
+    `> ${SITE_NAME} is a free place to see what creation shows about God and to study the Bible. For anyone, whatever they believe, Christianity Seen in Nature is a series on what creation shows about God. For Christians, Bible search answers questions about Scripture from Scripture, and the Family Altar is a short daily devotion. Every answer cites the verses it rests on.`,
     "",
-    `- [Sitemap](${SITE_URL}/sitemap.xml): Machine-readable URL index.`,
+    "Where to start: the home page at `/` (also `/fr`, `/es`); Christianity Seen in Nature at `/faq/nature` (a series read in order); Bible Questions Answered at `/faq/bible`; Bible search at `/chat`; the Family Altar at `/altar`. Answer pages exist at `/q/{slug}` (also `/fr/q/{slug}`, `/es/q/{slug}`) and are linked below.",
+    "",
+    "## Questions answered",
     "",
   ];
+}
 
-  return sections.join("\n");
+function biblevangelResources(): string[] {
+  return [
+    "## Resources",
+    "",
+    `- [Home](${SITE_URL}/): What nature shows about God, Bible answers and the daily devotion. Also at /fr and /es.`,
+    `- [Christianity Seen in Nature](${SITE_URL}/faq/nature): What creation shows about God, for anyone whatever they believe; read in order. Also at /fr/faq/nature and /es/faq/nature.`,
+    `- [Bible Questions Answered](${SITE_URL}/faq/bible): Every Bible question already answered, by topic. Also at /fr/faq/bible and /es/faq/bible.`,
+    `- [Ask the Bible](${SITE_URL}/chat): Answers drawn from Scripture, in English, French or Spanish.`,
+    `- [Family Altar](${SITE_URL}/altar): A short daily devotion for families. Also at /fr/altar and /es/altar.`,
+    `- [About](${SITE_URL}/about): What the site is and where to start. Also at /fr/about and /es/about.`,
+    `- [Contact](${SITE_URL}/contact): Write to us.`,
+  ];
 }
 
 export async function GET() {
@@ -87,7 +98,7 @@ export async function GET() {
     });
   } catch (err) {
     console.error("Failed to build llms.txt:", err);
-    return new Response("# BranhamSermons.ai\n\n> Service temporarily unavailable.\n", {
+    return new Response(`# ${SITE_NAME}\n\n> Service temporarily unavailable.\n`, {
       status: 200,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

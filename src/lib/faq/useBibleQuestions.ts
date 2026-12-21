@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { HOME_FEATURED_GROUPS } from "@/lib/site/home";
+import { FEATURES } from "@/lib/site/site";
+import { HIDDEN_ON_BIBLEVANGEL } from "@/lib/faq/siteFaqs";
 
 export interface AnsweredQuestion {
   slug: string;
@@ -32,6 +34,7 @@ async function load(lang: string): Promise<BibleQuestionSet> {
   for (const g of groups) {
     for (const r of rows) {
       if (r.group_id !== g.id) continue;
+      if (!FEATURES.doctrinalFaq && HIDDEN_ON_BIBLEVANGEL.includes(r.slug)) continue;
       const q = { slug: r.slug, question: r.question, group: name(byGroup.get(g.id)!) };
       all.push(q);
       if (!firstOf.has(g.id)) firstOf.set(g.id, q);

@@ -25,6 +25,8 @@ async function buildEmailMap(admin: SupabaseClient): Promise<Map<string, string>
       if (!user.email_confirmed_at) continue;
       if (user.banned_until) continue;
       if (user.deleted_at) continue;
+      // Accounts made on Biblevangel never get BranhamSermons.ai email.
+      if (user.user_metadata?.signup_site === "biblevangel") continue;
       emailByUserId.set(user.id, user.email);
     }
 

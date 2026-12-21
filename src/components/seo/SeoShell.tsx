@@ -48,6 +48,8 @@ import { ComposerNote } from "@/components/chat/Composer";
 import type { SeriesPosition } from "@/lib/faq/series";
 import { SeriesHeader, SeriesNav } from "./SeriesNav";
 import dynamic from "next/dynamic";
+import { FEATURES, SITE_URL } from "@/lib/site/site";
+import { bibleQuestionsHref } from "@/lib/site/home";
 const FaqEditModal = dynamic(
   () => import("@/components/admin/faq/FaqEditModal").then((m) => ({ default: m.FaqEditModal })),
   { ssr: false },
@@ -540,8 +542,8 @@ export function SeoShell({
   const strings = getChatStrings(language);
   // Copy: the question, the answer with its citations, and the page link.
   const copyFaqMarkdown = () =>
-    `## ${question}\n\n${postprocessChatResponse(stripAnswerPrefix(answerMarkdown))}\n\nhttps://branhamsermons.ai${faqPagePath(slug, (language === "es" || language === "fr" ? language : "en") as FaqLanguage)}`;
-  const faqHref = language === "en" ? "/faq" : `/${language}/faq`;
+    `## ${question}\n\n${postprocessChatResponse(stripAnswerPrefix(answerMarkdown))}\n\n${SITE_URL}${faqPagePath(slug, (language === "es" || language === "fr" ? language : "en") as FaqLanguage)}`;
+  const faqHref = FEATURES.doctrinalFaq ? (language === "en" ? "/faq" : `/${language}/faq`) : bibleQuestionsHref(language);
   const aboutPageHref = aboutHref(language);
   const altarPageHref = altarHref(language);
 
@@ -794,7 +796,7 @@ export function SeoShell({
                   Passages
                 </h2>
                 <Link
-                  href={language === "en" ? "/faq" : `/${language}/faq`}
+                  href={faqHref}
                   className="text-xs font-medium text-zinc-500 transition-colors hover:text-foreground"
                 >
                   {strings.popularQuestions}

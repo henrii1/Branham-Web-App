@@ -8,6 +8,7 @@
  */
 
 import type { SiteLang } from "./siteLanguage";
+import { IS_BIBLEVANGEL } from "./site";
 
 export interface SiteNavCopy {
   nature: string;
@@ -19,6 +20,8 @@ export interface SiteNavCopy {
   videos: string;
   videosNote: string;
   about: string;
+  faq: string;
+  faqNote: string;
   ask: string;
   askBible: string;
   askBibleNote: string;
@@ -87,6 +90,8 @@ export const SITE_NAV: Record<SiteLang, SiteNavCopy> = {
     videos: "Videos",
     videosNote: "Our films on YouTube",
     about: "About",
+    faq: "Questions of Faith",
+    faqNote: "Bible and doctrinal questions, answered",
     ask: "Ask",
     askBible: "Ask the Bible",
     askBibleNote: "Ask your own question",
@@ -117,6 +122,8 @@ export const SITE_NAV: Record<SiteLang, SiteNavCopy> = {
     videos: "Vidéos",
     videosNote: "Nos films sur YouTube",
     about: "À propos",
+    faq: "Questions de foi",
+    faqNote: "Questions bibliques et doctrinales, avec leurs réponses",
     ask: "Demander",
     askBible: "Interroger la Bible",
     askBibleNote: "Posez votre propre question",
@@ -147,6 +154,8 @@ export const SITE_NAV: Record<SiteLang, SiteNavCopy> = {
     videos: "Videos",
     videosNote: "Nuestros videos en YouTube",
     about: "Acerca de",
+    faq: "Preguntas de fe",
+    faqNote: "Preguntas bíblicas y doctrinales, respondidas",
     ask: "Preguntar",
     askBible: "Preguntar a la Biblia",
     askBibleNote: "Haga su propia pregunta",
@@ -169,7 +178,7 @@ export const SITE_NAV: Record<SiteLang, SiteNavCopy> = {
   },
 };
 
-export const HOME_COPY: Record<SiteLang, HomeCopy> = {
+const BASE_HOME_COPY: Record<SiteLang, HomeCopy> = {
   en: {
     metaTitle: "BranhamSermons.ai: Is Someone Behind All of This?",
     metaDescription:
@@ -184,7 +193,7 @@ export const HOME_COPY: Record<SiteLang, HomeCopy> = {
     seriesIntro: (parts) => `${parts} short parts, read in order. It starts with the world you can see and ends with the One who made it.`,
     partLabel: (n) => `Part ${n}`,
     videosTitle: "Stories from creation",
-    videosIntro: "Short films on what nature shows about God. Sea turtles that follow the true light to the sea, a salmon that gives its life for the next generation, a fish that finds freedom only in the water it was made for: creation keeps pointing to its Creator.",
+    videosIntro: "Short films on what nature shows about God: creation keeps pointing to its Creator.",
     videosMore: "More on YouTube",
     videosEmptyTitle: "Our first films are on their way",
     videosEmptyBody: "Subscribe on YouTube to see them as soon as they’re out.",
@@ -221,7 +230,7 @@ export const HOME_COPY: Record<SiteLang, HomeCopy> = {
     seriesIntro: (parts) => `${parts} courtes parties, à lire dans l’ordre. Elles partent du monde que vous voyez et mènent à Celui qui l’a fait.`,
     partLabel: (n) => `Partie ${n}`,
     videosTitle: "Histoires de la création",
-    videosIntro: "De courts films sur ce que la nature montre de Dieu. Des tortues qui suivent la vraie lumière jusqu’à la mer, un saumon qui donne sa vie pour la génération suivante, un poisson qui ne trouve la liberté que dans l’eau pour laquelle il a été fait : la création ne cesse de désigner son Créateur.",
+    videosIntro: "De courts films sur ce que la nature montre de Dieu : la création ne cesse de désigner son Créateur.",
     videosMore: "Plus sur YouTube",
     videosEmptyTitle: "Nos premiers films arrivent bientôt",
     videosEmptyBody: "Abonnez-vous sur YouTube pour les voir dès leur sortie.",
@@ -258,7 +267,7 @@ export const HOME_COPY: Record<SiteLang, HomeCopy> = {
     seriesIntro: (parts) => `${parts} partes breves, para leer en orden. Comienzan con el mundo que usted ve y terminan con Aquel que lo hizo.`,
     partLabel: (n) => `Parte ${n}`,
     videosTitle: "Historias de la creación",
-    videosIntro: "Videos breves sobre lo que la naturaleza muestra acerca de Dios. Tortugas que siguen la luz verdadera hasta el mar, un salmón que da su vida por la siguiente generación, un pez que solo encuentra la libertad en el agua para la que fue hecho: la creación no deja de señalar a su Creador.",
+    videosIntro: "Videos breves sobre lo que la naturaleza muestra acerca de Dios: la creación no deja de señalar a su Creador.",
     videosMore: "Más en YouTube",
     videosEmptyTitle: "Nuestros primeros videos vienen pronto",
     videosEmptyBody: "Suscríbase en YouTube para verlos en cuanto salgan.",
@@ -282,6 +291,36 @@ export const HOME_COPY: Record<SiteLang, HomeCopy> = {
     photoCredit: "Foto del cielo nocturno: Giles Laurent, CC BY-SA 4.0",
   },
 };
+
+/** Biblevangel's home page wording where it differs (no sermons, no WhatsApp channel). */
+const BIBLEVANGEL_HOME: Record<SiteLang, Partial<HomeCopy>> = {
+  en: {
+    metaTitle: "Biblevangel: Is Someone Behind All of This?",
+    metaDescription:
+      "See what creation shows about God, one honest question at a time. Then grow with Bible answers drawn from Scripture and a daily family devotion.",
+    growIntro: "Clear answers from Scripture and a short devotion each morning, to read alone or as a family.",
+  },
+  fr: {
+    metaTitle: "Biblevangel : quelqu’un est-il derrière tout cela ?",
+    metaDescription:
+      "Découvrez ce que la création montre de Dieu, une question honnête à la fois. Puis grandissez avec des réponses tirées des Écritures et une méditation familiale chaque jour.",
+    growIntro: "Des réponses claires tirées des Écritures et une courte méditation chaque matin, à lire seul ou en famille.",
+  },
+  es: {
+    metaTitle: "Biblevangel: ¿Hay alguien detrás de todo esto?",
+    metaDescription:
+      "Vea lo que la creación muestra acerca de Dios, una pregunta sincera a la vez. Luego crezca con respuestas tomadas de las Escrituras y un devocional familiar diario.",
+    growIntro: "Respuestas claras de las Escrituras y un breve devocional cada mañana, para leer a solas o en familia.",
+  },
+};
+
+export const HOME_COPY: Record<SiteLang, HomeCopy> = IS_BIBLEVANGEL
+  ? {
+      en: { ...BASE_HOME_COPY.en, ...BIBLEVANGEL_HOME.en },
+      fr: { ...BASE_HOME_COPY.fr, ...BIBLEVANGEL_HOME.fr },
+      es: { ...BASE_HOME_COPY.es, ...BIBLEVANGEL_HOME.es },
+    }
+  : BASE_HOME_COPY;
 
 /** Topics shown as chips on the home page (Bible group names in English, matched case-insensitively). */
 export const HOME_TOPIC_GROUPS = [

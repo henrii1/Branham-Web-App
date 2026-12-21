@@ -2,6 +2,7 @@
 
 import { forwardRef } from "react";
 import type { ShareCardTextShade } from "@/lib/share/cardBackgrounds";
+import { SITE_NAME } from "@/lib/site/site";
 
 export type ShareCardFormat = "portrait" | "post" | "tiktok";
 
@@ -237,7 +238,7 @@ export const ShareCardTemplate = forwardRef<HTMLDivElement, ShareCardTemplatePro
               color: textShade.textColor,
             }}
           >
-            BranhamSermons.ai
+            {SITE_NAME}
           </span>
         </div>
 

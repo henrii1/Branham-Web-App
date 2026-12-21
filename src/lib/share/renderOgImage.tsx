@@ -11,6 +11,8 @@
 // spec's Non-Goals), fixed-length truncation instead of the full card's
 // citation-aware excerpt budget.
 
+import { SITE_NAME, SITE_URL } from "@/lib/site/site";
+
 const MAX_QUESTION_CHARS = 110;
 const MAX_EXCERPT_DISPLAY_CHARS = 220;
 
@@ -97,14 +99,14 @@ export function renderOgImage({ question, excerptText }: RenderOgImageProps) {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="https://branhamsermons.ai/logo.png"
+          src={`${SITE_URL}/logo.png`}
           alt=""
           width={40}
           height={40}
           style={{ width: 40, height: 40, borderRadius: 9 }}
         />
         <div style={{ display: "flex", fontSize: 20, fontWeight: 600, color: "#18181b" }}>
-          BranhamSermons.ai
+          {SITE_NAME}
         </div>
       </div>
     </div>

@@ -63,6 +63,8 @@ import { markModeTried, readBrowserSearchMode, saveBrowserSearchMode } from "@/l
 import { BibleWelcome, SermonWelcome } from "./ChatWelcome";
 import { closestAnswered, useBibleQuestions } from "@/lib/faq/useBibleQuestions";
 import { homeHref, readSiteLanguage, rememberSiteLanguage, isSiteLang } from "@/lib/site/siteLanguage";
+import { FEATURES } from "@/lib/site/site";
+import { bibleQuestionsHref } from "@/lib/site/home";
 const AddToFaqModal = dynamic(
   () => import("@/components/admin/faq/AddToFaqModal").then((m) => ({ default: m.AddToFaqModal })),
   { ssr: false },
@@ -181,7 +183,8 @@ export function ChatShell({
   const [sourceFaqKind, setSourceFaqKind] = useState<FollowupFaqKind | null>(() =>
     !initialConversationId && (initialSearchMode ?? "bible") === "bible" ? "bible" : null,
   );
-  const searchMode: SearchMode = sourceFaqKind ? "bible" : "sermons";
+  // Biblevangel has no sermon search: every chat is Bible search.
+  const searchMode: SearchMode = sourceFaqKind || !FEATURES.sermonSearch ? "bible" : "sermons";
   // The reader's last-used mode, used for every new chat.
   const defaultModeRef = useRef<SearchMode>("bible");
   const modeApplied = useRef(false);
@@ -526,7 +529,8 @@ export function ChatShell({
 
         if (loadIdRef.current !== thisLoadId) return;
 
-        if (!conv) {
+        // Biblevangel opens only Bible and nature chats, never a sermon-search chat.
+        if (!conv || (!FEATURES.sermonSearch && !conv.source_faq_kind)) {
           setError("Conversation not found.");
           setConversationLoading(false);
           return;
@@ -990,12 +994,13 @@ export function ChatShell({
       if (historyWindow) {
         requestBody.history_window = historyWindow;
       }
-      if (sourceFaqKind) {
+      if (sourceFaqKind || !FEATURES.sermonSearch) {
         requestBody.search_mode = "bible";
       }
       markModeTried(searchMode);
       // The mode of a new chat's first question becomes the default for the next new chat.
-      if (messages.length === 0 && sourceFaqKind !== "nature") {
+      // Biblevangel leaves the default alone: it's BranhamSermons.ai's setting.
+      if (FEATURES.sermonSearch && messages.length === 0 && sourceFaqKind !== "nature") {
         defaultModeRef.current = searchMode;
         saveBrowserSearchMode(searchMode);
         if (user && user.user_metadata?.search_mode !== searchMode) {
@@ -1182,7 +1187,7 @@ export function ChatShell({
   useEffect(() => {
     if (authLoading || modeApplied.current) return;
     modeApplied.current = true;
-    const last: SearchMode = accountSearchMode(user ?? null) ?? readBrowserSearchMode() ?? "bible";
+    const last: SearchMode = FEATURES.sermonSearch ? (accountSearchMode(user ?? null) ?? readBrowserSearchMode() ?? "bible") : "bible";
     defaultModeRef.current = last;
     if (!initialConversationId && !initialSearchMode) setSourceFaqKind(last === "bible" ? "bible" : null);
   }, [authLoading, user, initialConversationId, initialSearchMode]);
@@ -1273,13 +1278,14 @@ export function ChatShell({
   ) : (
     <SermonWelcome strings={strings} lang={chatLanguage} bibleCount={bibleQuestions?.all.length ?? null} onAsk={(q) => void handleSendMessage(q)} />
   );
-  const faqHref = chatLanguage === "en" ? "/faq" : `/${chatLanguage}/faq`;
+  // Biblevangel's questions page is the Bible questions (no doctrinal FAQ).
+  const faqHref = FEATURES.doctrinalFaq ? (chatLanguage === "en" ? "/faq" : `/${chatLanguage}/faq`) : bibleQuestionsHref(chatLanguage);
   const aboutPageHref = aboutHref(chatLanguage);
   const altarPageHref = altarHref(chatLanguage);
 
   return (
     <div className="app-screen flex h-dvh bg-background">
-      <WelcomeEmailTrigger enabled={triggerWelcomeEmail} />
+      <WelcomeEmailTrigger enabled={triggerWelcomeEmail && FEATURES.welcomeEmail} />
 
       {/* ── Desktop sidebar ── */}
       <aside
@@ -1580,7 +1586,7 @@ export function ChatShell({
           )}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
             {/* Only on a new chat: a chat keeps its mode for every follow-up. */}
-            {isNewChat && <SearchModeToggle
+            {isNewChat && FEATURES.sermonSearch && <SearchModeToggle
               mode={searchMode}
               onChange={handleSearchModeChange}
               sermonsLabel={strings.searchModeSermons}

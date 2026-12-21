@@ -17,6 +17,9 @@
  * field), then add its route params and sitemap entry.
  */
 
+import { IS_BIBLEVANGEL } from "@/lib/site/site";
+import { BIBLEVANGEL_ABOUT } from "./biblevangelContent";
+
 export type AboutLang = "en" | "es" | "fr";
 
 export const ABOUT_LANGS: AboutLang[] = ["en", "fr", "es"];
@@ -60,25 +63,25 @@ export interface AboutContent {
   emailLead: string;
 }
 
-export const ABOUT_CONTENT: Record<AboutLang, AboutContent> = {
+const BRANHAM_ABOUT: Record<AboutLang, AboutContent> = {
   en: {
     metaTitle: "About BranhamSermons.ai",
     metaDescription:
-      "Explore what creation shows about God, study the Bible with answers drawn from Scripture, and search the sermons of William Branham. Every answer is cited.",
+      "Search the sermons of William Branham and study the Bible with answers drawn from Scripture, with a daily family devotion. Every answer is cited.",
     askQuestion: "Ask a question",
     title: "About BranhamSermons.ai",
     leadIntro:
-      "BranhamSermons.ai is a free place to explore faith, study the Bible and search the sermons of William Branham.",
+      "BranhamSermons.ai is a free place to search the sermons of William Branham and study the Bible.",
     lead:
-      "Whatever you believe, start with Christianity Seen in Nature, a series that looks at what creation shows about God. If you follow Christ, ask anything about the Bible and get answers that let Scripture interpret Scripture. And if you want to know what Brother Branham actually preached, search his sermons in your own words. Every answer shows the verses or quotes it rests on, so you can check it for yourself.",
+      "If you want to know what Brother Branham actually preached, search his sermons in your own words. Ask anything about the Bible and get answers that let Scripture interpret Scripture, and open the Family Altar each day for a short devotion to share at home. Every answer shows the verses or quotes it rests on, so you can check it for yourself.",
     availableIn: "Available in",
     alsoKnownAs: "Also known as Branham Sermons Assistant",
     pathsHeading: "Where to start",
     paths: [
       {
-        label: "Exploring faith",
-        body: "Whatever you believe, Christianity Seen in Nature looks at what creation shows about God, one question at a time. It starts from nature, not from the Bible.",
-        links: [{ label: "Start the series", href: "/faq/nature" }],
+        label: "Finding out about Brother Branham",
+        body: "Sermon search shows what he actually said, quoted with the sermon’s date and paragraph, instead of second-hand summaries.",
+        links: [{ label: "Search the sermons", href: "/chat?mode=sermons" }],
       },
       {
         label: "Studying the Bible",
@@ -88,11 +91,6 @@ export const ABOUT_CONTENT: Record<AboutLang, AboutContent> = {
           { label: "Family Altar", href: "/altar" },
           { label: "Ask the Bible", href: "/chat?mode=bible" },
         ],
-      },
-      {
-        label: "Finding out about Brother Branham",
-        body: "Sermon search shows what he actually said, quoted with the sermon’s date and paragraph, instead of second-hand summaries.",
-        links: [{ label: "Search the sermons", href: "/chat?mode=sermons" }],
       },
     ],
     trustHeading: "Nothing to take on trust",
@@ -124,21 +122,21 @@ export const ABOUT_CONTENT: Record<AboutLang, AboutContent> = {
   es: {
     metaTitle: "Acerca de BranhamSermons.ai",
     metaDescription:
-      "Descubra lo que la creación muestra acerca de Dios, estudie la Biblia con respuestas tomadas de las Escrituras y busque en los sermones de William Branham. Todo citado.",
+      "Busque en los sermones de William Branham y estudie la Biblia con respuestas tomadas de las Escrituras, con un devocional familiar diario. Todo citado.",
     askQuestion: "Hacer una pregunta",
     title: "Acerca de BranhamSermons.ai",
     leadIntro:
-      "BranhamSermons.ai es un lugar gratuito para explorar la fe, estudiar la Biblia y buscar en los sermones de William Branham.",
+      "BranhamSermons.ai es un lugar gratuito para buscar en los sermones de William Branham y estudiar la Biblia.",
     lead:
-      "Sea cual sea su creencia, comience con El cristianismo visto en la naturaleza, una serie que examina lo que la creación muestra acerca de Dios. Si usted sigue a Cristo, pregunte cualquier cosa sobre la Biblia y reciba respuestas que dejan que la Escritura interprete la Escritura. Y si desea saber lo que el Hermano Branham predicó realmente, busque en sus sermones con sus propias palabras. Cada respuesta muestra los versículos o las citas en que se basa, para que usted mismo pueda comprobarla.",
+      "Si desea saber lo que el Hermano Branham predicó realmente, busque en sus sermones con sus propias palabras. Pregunte cualquier cosa sobre la Biblia y reciba respuestas que dejan que la Escritura interprete la Escritura, y abra cada día el Altar Familiar para un breve devocional que compartir en casa. Cada respuesta muestra los versículos o las citas en que se basa, para que usted mismo pueda comprobarla.",
     availableIn: "Disponible en",
     alsoKnownAs: "También conocido como Branham Sermons Assistant",
     pathsHeading: "Por dónde empezar",
     paths: [
       {
-        label: "Explorar la fe",
-        body: "Sea cual sea su creencia, El cristianismo visto en la naturaleza examina lo que la creación muestra acerca de Dios, una pregunta a la vez. Parte de la naturaleza, no de la Biblia.",
-        links: [{ label: "Comenzar la serie", href: "/es/faq/nature" }],
+        label: "Conocer al Hermano Branham",
+        body: "La búsqueda en los sermones muestra lo que él realmente dijo, citado con la fecha y el párrafo del sermón, en lugar de resúmenes de segunda mano.",
+        links: [{ label: "Buscar en los sermones", href: "/chat?mode=sermons" }],
       },
       {
         label: "Estudiar la Biblia",
@@ -148,11 +146,6 @@ export const ABOUT_CONTENT: Record<AboutLang, AboutContent> = {
           { label: "Altar Familiar", href: "/es/altar" },
           { label: "Preguntar a la Biblia", href: "/chat?mode=bible" },
         ],
-      },
-      {
-        label: "Conocer al Hermano Branham",
-        body: "La búsqueda en los sermones muestra lo que él realmente dijo, citado con la fecha y el párrafo del sermón, en lugar de resúmenes de segunda mano.",
-        links: [{ label: "Buscar en los sermones", href: "/chat?mode=sermons" }],
       },
     ],
     trustHeading: "Nada que deba creer sin comprobar",
@@ -184,21 +177,21 @@ export const ABOUT_CONTENT: Record<AboutLang, AboutContent> = {
   fr: {
     metaTitle: "À propos de BranhamSermons.ai",
     metaDescription:
-      "Découvrez ce que la création montre de Dieu, étudiez la Bible avec des réponses tirées des Écritures et cherchez dans les sermons de William Branham. Tout est cité.",
+      "Cherchez dans les sermons de William Branham et étudiez la Bible avec des réponses tirées des Écritures, avec une méditation familiale chaque jour. Tout est cité.",
     askQuestion: "Poser une question",
     title: "À propos de BranhamSermons.ai",
     leadIntro:
-      "BranhamSermons.ai est un lieu gratuit pour explorer la foi, étudier la Bible et chercher dans les sermons de William Branham.",
+      "BranhamSermons.ai est un lieu gratuit pour chercher dans les sermons de William Branham et étudier la Bible.",
     lead:
-      "Quelle que soit votre croyance, commencez par Le christianisme vu dans la nature, une série qui examine ce que la création montre de Dieu. Si vous suivez Christ, posez n’importe quelle question sur la Bible et recevez des réponses qui laissent l’Écriture interpréter l’Écriture. Et si vous voulez savoir ce que Frère Branham a réellement prêché, cherchez dans ses sermons avec vos propres mots. Chaque réponse montre les versets ou les citations sur lesquels elle repose, pour que vous puissiez la vérifier vous-même.",
+      "Si vous voulez savoir ce que Frère Branham a réellement prêché, cherchez dans ses sermons avec vos propres mots. Posez n’importe quelle question sur la Bible et recevez des réponses qui laissent l’Écriture interpréter l’Écriture, et ouvrez chaque jour l’Autel familial pour une courte méditation à partager à la maison. Chaque réponse montre les versets ou les citations sur lesquels elle repose, pour que vous puissiez la vérifier vous-même.",
     availableIn: "Disponible en",
     alsoKnownAs: "Aussi appelé Branham Sermons Assistant",
     pathsHeading: "Par où commencer",
     paths: [
       {
-        label: "Explorer la foi",
-        body: "Quelle que soit votre croyance, Le christianisme vu dans la nature examine ce que la création montre de Dieu, une question à la fois. La série part de la nature, pas de la Bible.",
-        links: [{ label: "Commencer la série", href: "/fr/faq/nature" }],
+        label: "Découvrir Frère Branham",
+        body: "La recherche dans les sermons montre ce qu’il a réellement dit, cité avec la date et le paragraphe du sermon, plutôt que des résumés de seconde main.",
+        links: [{ label: "Chercher dans les sermons", href: "/chat?mode=sermons" }],
       },
       {
         label: "Étudier la Bible",
@@ -208,11 +201,6 @@ export const ABOUT_CONTENT: Record<AboutLang, AboutContent> = {
           { label: "Autel familial", href: "/fr/altar" },
           { label: "Interroger la Bible", href: "/chat?mode=bible" },
         ],
-      },
-      {
-        label: "Découvrir Frère Branham",
-        body: "La recherche dans les sermons montre ce qu’il a réellement dit, cité avec la date et le paragraphe du sermon, plutôt que des résumés de seconde main.",
-        links: [{ label: "Chercher dans les sermons", href: "/chat?mode=sermons" }],
       },
     ],
     trustHeading: "Rien à croire sur parole",
@@ -241,6 +229,8 @@ export const ABOUT_CONTENT: Record<AboutLang, AboutContent> = {
     emailLead: "Ou écrivez-nous à",
   },
 };
+
+export const ABOUT_CONTENT: Record<AboutLang, AboutContent> = IS_BIBLEVANGEL ? BIBLEVANGEL_ABOUT : BRANHAM_ABOUT;
 
 export function aboutHref(lang: string): string {
   return lang === "es" || lang === "fr" ? `/${lang}/about` : "/about";

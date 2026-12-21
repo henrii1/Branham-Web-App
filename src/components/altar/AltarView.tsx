@@ -15,6 +15,8 @@ import { CopyButton } from "@/components/site/CopyButton";
 import { AltarShareButton } from "./AltarShareButton";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/site/social";
+import { FEATURES, SITE_URL } from "@/lib/site/site";
+import { FollowUs } from "@/components/site/FollowUs";
 import { addDays, localTodayIso, mondayOf, weekDays } from "@/lib/altar/week";
 import { postJson } from "@/components/admin/faq/AdminDialog";
 import type { AltarLanguage, FamilyAltarDay } from "@/lib/altar/types";
@@ -92,6 +94,7 @@ export function AltarView({
   // Whoever opens the general version keeps it: the middleware sends their
   // later Family Altar visits to /altar/r. "?full" on the regular page undoes it.
   useEffect(() => {
+    if (FEATURES.generalAltarOnly) return; // Biblevangel: the general version is the only one.
     if (general) document.cookie = `${ALTAR_VIEW_COOKIE}=general; path=/; max-age=31536000; samesite=lax`;
     else if (new URLSearchParams(window.location.search).has("full")) document.cookie = `${ALTAR_VIEW_COOKIE}=; path=/; max-age=0; samesite=lax`;
   }, [general]);
@@ -290,7 +293,7 @@ function Devotional({ row, s, general }: { row: FamilyAltarDay; s: AltarStrings;
       `### ${s.prayerPoints}`,
       row.prayer_intro,
       row.prayer_points.map((p) => `- ${p}`).join("\n"),
-      `https://branhamsermons.ai${altarDayHref(row.language, row.day, general)}`,
+      `${SITE_URL}${altarDayHref(row.language, row.day, general)}`,
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -377,6 +380,20 @@ function Devotional({ row, s, general }: { row: FamilyAltarDay; s: AltarStrings;
  * Outside the devotion so es/fr pages show it before "read in English".
  */
 function AltarCta({ s, language }: { s: AltarStrings; language: AltarLanguage }) {
+  if (!FEATURES.whatsappChannel) {
+    return (
+      <div className="flex flex-col gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <FollowUs language={language} />
+        <Link
+          prefetch={false}
+          href={chatHref("bible")}
+          className="inline-flex w-fit items-center rounded-xl bg-[var(--home-meadow)] px-3.5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#265a39]"
+        >
+          {SITE_NAV[language].askBible}
+        </Link>
+      </div>
+    );
+  }
   return (
     <section className="flex flex-col gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-800">
       <div className="flex flex-col gap-1">

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { seriesCopy, seriesPagePath, type SeriesPosition } from "@/lib/faq/series";
 import { markSeriesRead, useSeriesRead } from "@/lib/faq/seriesProgress";
 import { WHATSAPP_CHANNEL_URL } from "@/lib/site/social";
+import { FEATURES } from "@/lib/site/site";
+import { FollowUs } from "@/components/site/FollowUs";
 import { WhatsAppIcon } from "@/components/site/SocialIcons";
 
 const qHref = (slug: string, language: string) => (language === "en" ? `/q/${slug}` : `/${language}/q/${slug}`);
@@ -78,6 +80,8 @@ export function SeriesNav({ series, language }: { series: SeriesPosition; langua
 /** End of the series: the WhatsApp channel, where readers can stay and reach us. */
 export function SeriesChannelCta({ language, className = "" }: { language: string; className?: string }) {
   const c = seriesCopy(language);
+  // Biblevangel: follow the socials (the WhatsApp channel is BranhamSermons.ai's).
+  if (!FEATURES.whatsappChannel) return <FollowUs language={language} className={className} />;
   return (
     <section className={`flex flex-col gap-2.5 rounded-2xl border border-[var(--series-line)] p-5 ${className}`}>
       <h2 className="font-display text-[1.3rem] leading-tight text-foreground">{c.channelTitle}</h2>

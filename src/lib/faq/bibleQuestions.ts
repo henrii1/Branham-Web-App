@@ -8,9 +8,9 @@
 
 import type { Metadata } from "next";
 import { bibleQuestionsHref } from "@/lib/site/home";
+import { SITE_NAME, SITE_URL } from "@/lib/site/site";
 
 type Lang = "en" | "es" | "fr";
-const SITE_URL = "https://branhamsermons.ai";
 
 export const BIBLE_PAGE_COPY: Record<
   Lang,
@@ -33,7 +33,7 @@ export const BIBLE_PAGE_COPY: Record<
 > = {
   en: {
     title: "Bible Questions Answered",
-    metaTitle: "Bible Questions Answered | BranhamSermons.ai",
+    metaTitle: `Bible Questions Answered | ${SITE_NAME}`,
     metaDescription: "Real questions Christians ask about salvation, prayer, the Holy Spirit, suffering and more, answered from Scripture. Every answer is ready to read.",
     intro: "Real questions Christians ask, answered from Scripture. Every answer is ready to read now.",
     search: "Find a question",
@@ -49,7 +49,7 @@ export const BIBLE_PAGE_COPY: Record<
   },
   fr: {
     title: "Questions bibliques",
-    metaTitle: "Questions bibliques | BranhamSermons.ai",
+    metaTitle: `Questions bibliques | ${SITE_NAME}`,
     metaDescription: "Les vraies questions que se posent les chrétiens sur le salut, la prière, le Saint-Esprit, la souffrance et plus encore, avec des réponses tirées des Écritures, prêtes à lire.",
     intro: "Les vraies questions que se posent les chrétiens, avec des réponses tirées des Écritures. Chaque réponse est prête à lire.",
     search: "Trouver une question",
@@ -65,7 +65,7 @@ export const BIBLE_PAGE_COPY: Record<
   },
   es: {
     title: "Preguntas bíblicas respondidas",
-    metaTitle: "Preguntas bíblicas respondidas | BranhamSermons.ai",
+    metaTitle: `Preguntas bíblicas respondidas | ${SITE_NAME}`,
     metaDescription: "Preguntas reales que hacen los cristianos sobre la salvación, la oración, el Espíritu Santo, el sufrimiento y más, respondidas con las Escrituras y listas para leer.",
     intro: "Preguntas reales que hacen los cristianos, respondidas con las Escrituras. Cada respuesta está lista para leer.",
     search: "Buscar una pregunta",
@@ -92,7 +92,7 @@ export function bibleQuestionsMetadata(lang: Lang): Metadata {
       canonical: url,
       languages: { en: `${SITE_URL}${bibleQuestionsHref("en")}`, fr: `${SITE_URL}${bibleQuestionsHref("fr")}`, es: `${SITE_URL}${bibleQuestionsHref("es")}` },
     },
-    openGraph: { title: c.title, description: c.metaDescription, url, type: "website", siteName: "BranhamSermons.ai", locale: lang },
+    openGraph: { title: c.title, description: c.metaDescription, url, type: "website", siteName: SITE_NAME, locale: lang },
     twitter: { card: "summary_large_image", title: c.title, description: c.metaDescription },
   };
 }

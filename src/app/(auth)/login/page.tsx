@@ -1,6 +1,7 @@
 import { AuthForm } from "@/components/auth/AuthForm";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { SITE_NAME } from "@/lib/site/site";
 
 export default async function LoginPage({
   searchParams,
@@ -21,7 +22,7 @@ export default async function LoginPage({
           Welcome back
         </h1>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Log in to BranhamSermons.ai
+          Log in to {SITE_NAME}
         </p>
       </div>
 

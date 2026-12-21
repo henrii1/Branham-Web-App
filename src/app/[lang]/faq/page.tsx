@@ -6,8 +6,9 @@ import { fetchFaqGroups, fetchFaqListItems } from "@/lib/db/seo-queries";
 import { groupFaqItems } from "@/lib/faq/groups";
 import { FaqGroups } from "@/components/seo/FaqGroups";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { SITE_NAME, SITE_URL } from "@/lib/site/site";
+import { FAQ_PAGE_DESCRIPTION } from "@/lib/faq/faqPageCopy";
 
-const SITE_URL = "https://branhamsermons.ai";
 const OG_IMAGE = `${SITE_URL}/opengraph-image`;
 
 const SUPPORTED_LANGS = ["es", "fr"] as const;
@@ -18,16 +19,16 @@ const LANG_META: Record<
   { title: string; description: string; label: string; subtitle: string }
 > = {
   es: {
-    title: "Preguntas de fe | BranhamSermons.ai",
-    description: "Respuestas preparadas a las preguntas que la gente hace sobre Dios, la Biblia y las enseñanzas de William Marrion Branham, tomadas de la creación, las Escrituras y sus propios sermones.",
+    title: `Preguntas de fe | ${SITE_NAME}`,
+    description: FAQ_PAGE_DESCRIPTION.es,
     label: "Preguntas de fe",
-    subtitle: "Respuestas preparadas a las preguntas que la gente hace sobre Dios, la Biblia y las enseñanzas de William Marrion Branham, tomadas de la creación, las Escrituras y sus propios sermones.",
+    subtitle: FAQ_PAGE_DESCRIPTION.es,
   },
   fr: {
-    title: "Questions de foi | BranhamSermons.ai",
-    description: "Des réponses préparées aux questions que l’on se pose sur Dieu, la Bible et les enseignements de William Marrion Branham, tirées de la création, des Écritures et de ses propres sermons.",
+    title: `Questions de foi | ${SITE_NAME}`,
+    description: FAQ_PAGE_DESCRIPTION.fr,
     label: "Questions de foi",
-    subtitle: "Des réponses préparées aux questions que l’on se pose sur Dieu, la Bible et les enseignements de William Marrion Branham, tirées de la création, des Écritures et de ses propres sermons.",
+    subtitle: FAQ_PAGE_DESCRIPTION.fr,
   },
 };
 
@@ -63,7 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: `${SITE_URL}/${l}/faq`,
       type: "website",
       images: [{ url: OG_IMAGE }],
-      siteName: "BranhamSermons.ai",
+      siteName: SITE_NAME,
     },
   };
 }

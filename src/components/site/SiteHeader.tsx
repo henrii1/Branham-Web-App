@@ -5,13 +5,16 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { LangSwitcher } from "@/components/seo/LangSwitcher";
 import { WhatsAppIcon } from "@/components/site/SocialIcons";
+import { SOCIAL_NAMES, socialIcon } from "@/components/site/FollowUs";
 import { createClient } from "@/lib/supabase/client";
 import { aboutHref } from "@/lib/about/content";
 import { altarHref } from "@/lib/altar/strings";
 import { seriesPagePath } from "@/lib/faq/series";
 import { SITE_NAV, bibleQuestionsHref, chatHref } from "@/lib/site/home";
 import { homeHref, type SiteLang } from "@/lib/site/siteLanguage";
-import { CONTACT_EMAIL, WHATSAPP_CHANNEL_URL } from "@/lib/site/social";
+import { FOLLOW_KEYS, SOCIAL_LINKS, WHATSAPP_CHANNEL_URL } from "@/lib/site/social";
+import { FOLLOW_COPY } from "@/lib/site/follow";
+import { FEATURES, contactHref } from "@/lib/site/site";
 
 interface SiteHeaderProps {
   lang: SiteLang;
@@ -97,13 +100,22 @@ export function SiteHeader({ lang, langHrefs, tone = "page", overlay = false, na
     };
   }, [menuOpen]);
 
-  const nav = [
-    { label: c.nature, href: seriesPagePath(lang) },
-    { label: c.bibleQuestions, href: bibleQuestionsHref(lang) },
-    { label: c.altar, href: altarHref(lang) },
-    { label: c.videos, href: `${homeHref(lang)}#videos` },
-    { label: c.about, href: aboutHref(lang) },
-  ];
+  // BranhamSermons.ai has no evangelism home page (the nature series and the
+  // films are on Biblevangel): its header leads to the Bible and doctrinal questions.
+  const nav = FEATURES.homePage
+    ? [
+        { label: c.nature, href: seriesPagePath(lang) },
+        { label: c.bibleQuestions, href: bibleQuestionsHref(lang) },
+        { label: c.altar, href: altarHref(lang) },
+        { label: c.videos, href: `${homeHref(lang)}#videos` },
+        { label: c.about, href: aboutHref(lang) },
+      ]
+    : [
+        { label: c.bibleQuestions, href: bibleQuestionsHref(lang) },
+        { label: c.faq, href: lang === "en" ? "/faq" : `/${lang}/faq` },
+        { label: c.altar, href: altarHref(lang) },
+        { label: c.about, href: aboutHref(lang) },
+      ];
 
   const text = night ? "text-[#edf0e8]" : "text-foreground";
   const navLink = night
@@ -129,6 +141,18 @@ export function SiteHeader({ lang, langHrefs, tone = "page", overlay = false, na
           <div className={`ml-auto flex items-center gap-2 xl:ml-0 ${night ? "[&_button]:!border-white/30 [&_button]:!text-[#edf0e8] [&_button:hover]:!bg-white/10" : ""}`}>
             <LangSwitcher current={lang} hrefs={langHrefs} />
           </div>
+          {!FEATURES.sermonSearch && (
+            <Link
+              prefetch={false}
+              href={chatHref("bible")}
+              className={`hidden h-9 items-center rounded-full px-4 text-[14px] font-medium whitespace-nowrap transition-colors lg:flex ${
+                night ? "bg-[var(--home-leaf)] text-[var(--home-night)] hover:bg-[#a6d2b2]" : "bg-[var(--home-meadow)] text-white hover:bg-[#265a39]"
+              }`}
+            >
+              {c.askBible}
+            </Link>
+          )}
+          {FEATURES.sermonSearch && (
           <div ref={askRef} className="relative hidden whitespace-nowrap lg:block">
             <button
               type="button"
@@ -158,6 +182,7 @@ export function SiteHeader({ lang, langHrefs, tone = "page", overlay = false, na
               </div>
             )}
           </div>
+          )}
           {account === null && (
             <Link prefetch={false} href={signInHref} className={`hidden text-[14px] font-medium whitespace-nowrap sm:block ${navLink}`}>
               {c.signIn}
@@ -219,18 +244,24 @@ export function SiteHeader({ lang, langHrefs, tone = "page", overlay = false, na
               </svg>
             </button>
           </div>
-          <MenuGroup title={c.exploreFaith}>
-            <MenuRow big href={seriesPagePath(lang)} title={c.nature} note={natureCount ? c.natureNote(natureCount) : undefined} onPick={() => setMenuOpen(false)} />
-            <MenuRow big href={`${homeHref(lang)}#videos`} title={c.videos} note={c.videosNote} onPick={() => setMenuOpen(false)} />
-          </MenuGroup>
+          {FEATURES.natureSeries && (
+            <MenuGroup title={c.exploreFaith}>
+              <MenuRow big href={seriesPagePath(lang)} title={c.nature} note={natureCount ? c.natureNote(natureCount) : undefined} onPick={() => setMenuOpen(false)} />
+              <MenuRow big href={`${homeHref(lang)}#videos`} title={c.videos} note={c.videosNote} onPick={() => setMenuOpen(false)} />
+            </MenuGroup>
+          )}
           <MenuGroup title={c.growInWord}>
             <MenuRow big href={bibleQuestionsHref(lang)} title={c.bibleQuestions} note={bibleCount ? c.bibleQuestionsNote(bibleCount) : undefined} onPick={() => setMenuOpen(false)} />
+            {FEATURES.doctrinalFaq && <MenuRow big href={lang === "en" ? "/faq" : `/${lang}/faq`} title={c.faq} note={c.faqNote} onPick={() => setMenuOpen(false)} />}
             <MenuRow big href={altarHref(lang)} title={c.altar} note={c.altarNote} onPick={() => setMenuOpen(false)} />
             <MenuRow href={chatHref("bible")} title={c.askBible} note={c.askBibleNote} onPick={() => setMenuOpen(false)} />
           </MenuGroup>
-          <MenuGroup title={c.theSermons}>
-            <MenuRow href={chatHref("sermons")} title={c.askSermons} note={c.askSermonsNote} onPick={() => setMenuOpen(false)} />
-          </MenuGroup>
+          {FEATURES.sermonSearch && (
+            <MenuGroup title={c.theSermons}>
+              <MenuRow href={chatHref("sermons")} title={c.askSermons} note={c.askSermonsNote} onPick={() => setMenuOpen(false)} />
+            </MenuGroup>
+          )}
+          {FEATURES.whatsappChannel ? (
           <a
             href={WHATSAPP_CHANNEL_URL}
             target="_blank"
@@ -243,6 +274,21 @@ export function SiteHeader({ lang, langHrefs, tone = "page", overlay = false, na
               <span className="text-[13px] text-white/85">{c.channelNote}</span>
             </span>
           </a>
+          ) : (
+            <div className="mt-7 rounded-2xl bg-[#1f7a4c] px-4 py-3.5 text-white">
+              <p className="text-[15px] font-semibold">{FOLLOW_COPY[lang].title}</p>
+              <p className="text-[13px] text-white/85">{FOLLOW_COPY[lang].note}</p>
+              <ul className="mt-3 flex gap-2">
+                {FOLLOW_KEYS.map((k) => (
+                  <li key={k}>
+                    <a href={SOCIAL_LINKS[k]} target="_blank" rel="noopener noreferrer" aria-label={SOCIAL_NAMES[k]} className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#1f7a4c]">
+                      {socialIcon(k, "h-5 w-5")}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {signedIn ? (
             <MenuGroup title={account?.label || c.account}>
               <MenuRow href="/chat" title={c.yourChats} onPick={() => setMenuOpen(false)} />
@@ -261,7 +307,7 @@ export function SiteHeader({ lang, langHrefs, tone = "page", overlay = false, na
                 {c.signIn}
               </Link>
             )}
-            <a href={`mailto:${CONTACT_EMAIL}`}>{c.contact}</a>
+            <a href={contactHref(lang)}>{c.contact}</a>
           </nav>
         </div>
       )}

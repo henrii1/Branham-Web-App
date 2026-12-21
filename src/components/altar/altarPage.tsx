@@ -6,26 +6,28 @@ import { ALTAR_STRINGS, GENERAL_META_DESCRIPTION, altarDayHref, altarHref } from
 import { generalAltarRow } from "@/lib/altar/general";
 import { ALTAR_IMAGE_DOMAIN, ALTAR_IMAGE_SIZES, ALTAR_OG_BRAND, loadNewsreader, renderAltarImage, type AltarImageFormat } from "@/lib/altar/renderAltarOgImage";
 import type { AltarLanguage, FamilyAltarDay } from "@/lib/altar/types";
+import { FEATURES, SITE_NAME, SITE_URL } from "@/lib/site/site";
 
-const SITE_URL = "https://branhamsermons.ai";
 
 /**
  * `general`: the general-audience version (/altar/r, lib/altar/general.ts).
  * It isn't indexed: search engines keep the one Family Altar at /altar.
  */
 export function buildAltarMetadata(language: AltarLanguage, general = false): Metadata {
+  general ||= FEATURES.generalAltarOnly;
   const s = ALTAR_STRINGS[language];
   const description = general ? GENERAL_META_DESCRIPTION[language] : s.metaDescription;
   const url = (l: AltarLanguage) => `${SITE_URL}${altarHref(l, general)}`;
   return {
-    title: { absolute: `${s.pageTitle} | BranhamSermons.ai` },
+    title: { absolute: `${s.pageTitle} | ${SITE_NAME}` },
     description,
-    robots: general ? { index: false, follow: true } : { index: true, follow: true },
+    // On BranhamSermons.ai the general version (/altar/r) isn't indexed; on Biblevangel it is the Family Altar.
+    robots: general && !FEATURES.generalAltarOnly ? { index: false, follow: true } : { index: true, follow: true },
     alternates: {
       canonical: url(language),
       languages: { en: url("en"), es: url("es"), fr: url("fr"), "x-default": url("en") },
     },
-    openGraph: { title: s.pageTitle, description, url: url(language), type: "website", siteName: "BranhamSermons.ai" },
+    openGraph: { title: s.pageTitle, description, url: url(language), type: "website", siteName: SITE_NAME },
   };
 }
 
@@ -41,6 +43,7 @@ function longDate(day: string, locale: string): string {
 
 /** Metadata for one day's link: the devotion title and verse, for link previews. */
 export async function buildAltarDayMetadata(language: AltarLanguage, day: string, general = false): Promise<Metadata> {
+  general ||= FEATURES.generalAltarOnly;
   const s = ALTAR_STRINGS[language];
   const base = buildAltarMetadata(language, general);
   const url = `${SITE_URL}${altarDayHref(language, day, general)}`;
@@ -57,7 +60,7 @@ export async function buildAltarDayMetadata(language: AltarLanguage, day: string
       canonical: url,
       languages: { en: dayUrl("en"), es: dayUrl("es"), fr: dayUrl("fr"), "x-default": dayUrl("en") },
     },
-    openGraph: { title, description, url, type: "article", siteName: "BranhamSermons.ai" },
+    openGraph: { title, description, url, type: "article", siteName: SITE_NAME },
     twitter: { card: "summary_large_image", title, description },
   };
 }
@@ -67,6 +70,7 @@ export async function buildAltarDayMetadata(language: AltarLanguage, day: string
  * format "og") or the shareable post/story image (/api/altar/image).
  */
 export async function renderAltarDayImage(language: AltarLanguage, day: string, format: AltarImageFormat = "og", init?: ResponseInit, general = false): Promise<ImageResponse> {
+  general ||= FEATURES.generalAltarOnly;
   const s = ALTAR_STRINGS[language];
   const found = await fetchPublishedAltarDay(day, dayLanguages(language)).catch(() => null);
   const row = found && general ? generalAltarRow(found) : found;
@@ -88,6 +92,7 @@ export async function renderAltarDayImage(language: AltarLanguage, day: string, 
 }
 
 export async function AltarPage({ language, focusDay, general = false }: { language: AltarLanguage; focusDay?: string; general?: boolean }) {
+  general ||= FEATURES.generalAltarOnly;
   let all: FamilyAltarDay[] = [];
   try {
     all = await fetchPublishedAltarDays(dayLanguages(language), focusDay);

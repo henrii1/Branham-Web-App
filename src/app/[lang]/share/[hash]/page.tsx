@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { SharePageShell } from "@/components/share/SharePageShell";
 import { getChatStrings } from "@/lib/i18n/chatStrings";
 import type { Message } from "@/lib/chat/types";
+import { SITE_NAME, SITE_URL } from "@/lib/site/site";
 
-const SITE_URL = "https://branhamsermons.ai";
 const SUPPORTED_LANGS = ["es", "fr"] as const;
 type SupportedLang = (typeof SUPPORTED_LANGS)[number];
 
@@ -19,7 +19,7 @@ export async function generateMetadata({
   if (!SUPPORTED_LANGS.includes(lang as SupportedLang)) return { title: "Not Found" };
   const share = await fetchShareByHash(hash);
   if (!share || share.language !== lang) return { title: "Not Found" };
-  const title = `${share.title_snapshot ?? "Shared conversation"} | BranhamSermons.ai`;
+  const title = `${share.title_snapshot ?? "Shared conversation"} | ${SITE_NAME}`;
   return {
     title: { absolute: title },
     alternates: { canonical: `${SITE_URL}/${lang}/share/${hash}` },

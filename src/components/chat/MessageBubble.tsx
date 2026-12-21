@@ -13,6 +13,7 @@ import {
 import { postprocessChatResponse } from "@/lib/markdown/chatPostprocess";
 import { stripAnswerPrefix } from "@/lib/utils/answerDedup";
 import { CopyButton } from "@/components/site/CopyButton";
+import { adaptAnswerHtml } from "@/lib/markdown/adaptAnswerHtml";
 
 interface MessageBubbleProps {
   message: Message;
@@ -46,7 +47,7 @@ export function MessageBubble({
       return { html: renderCitationList(entries), isEmptyQuotes: false };
     }
 
-    return { html: applyCitations(html), isEmptyQuotes: false };
+    return { html: adaptAnswerHtml(applyCitations(html)), isEmptyQuotes: false };
   }, [isUser, message.content, mode]);
 
   if (isUser) {

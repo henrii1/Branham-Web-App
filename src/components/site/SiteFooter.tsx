@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { CONTACT_EMAIL, SOCIAL_LINKS, YOUTUBE_CHANNEL_URL } from "@/lib/site/social";
+import { SOCIAL_LINKS, YOUTUBE_CHANNEL_URL } from "@/lib/site/social";
+import { FEATURES, SITE_NAME, contactHref } from "@/lib/site/site";
 import { seriesPagePath } from "@/lib/faq/series";
 import { bibleQuestionsHref } from "@/lib/site/home";
 import { altarHref } from "@/lib/altar/strings";
@@ -26,15 +27,16 @@ const prefix = (lang: FooterLang) => (lang === "en" ? "" : `/${lang}`);
 export function SiteFooter({ language }: { language: string }) {
   const lang: FooterLang = language === "es" || language === "fr" ? language : "en";
   const c = COPY[lang];
-  const icons: { label: string; href: string; icon: ReactNode; external: boolean }[] = [
-    { label: c.contact, href: `mailto:${CONTACT_EMAIL}`, icon: <MailIcon />, external: false },
-    { label: "WhatsApp", href: SOCIAL_LINKS.whatsapp, icon: <WhatsAppIcon />, external: true },
+  const all: { label: string; href: string; icon: ReactNode; external: boolean; show?: boolean }[] = [
+    { label: c.contact, href: contactHref(lang), icon: <MailIcon />, external: false },
+    { label: "WhatsApp", href: SOCIAL_LINKS.whatsapp, icon: <WhatsAppIcon />, external: true, show: FEATURES.whatsappChannel },
     { label: "Instagram", href: SOCIAL_LINKS.instagram, icon: <InstagramIcon />, external: true },
     { label: "Facebook", href: SOCIAL_LINKS.facebook, icon: <FacebookIcon />, external: true },
     { label: "TikTok", href: SOCIAL_LINKS.tiktok, icon: <TikTokIcon />, external: true },
     { label: "X", href: SOCIAL_LINKS.x, icon: <XIcon />, external: true },
     { label: "YouTube", href: YOUTUBE_CHANNEL_URL, icon: <YouTubeIcon />, external: true },
   ];
+  const icons = all.filter((i) => i.show !== false);
 
   return (
     <footer className="border-t border-zinc-200 dark:border-zinc-800">
@@ -42,7 +44,7 @@ export function SiteFooter({ language }: { language: string }) {
           page links centred, a small sign-off last; the brand name is left
           to the page header. sm+: brand and links left, icons right. */}
       <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 px-4 pt-7 pb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:py-7 xl:max-w-[56rem]">
-        <nav aria-label={c.follow} className="order-1 grid w-full max-w-sm grid-cols-7 justify-items-center gap-1 sm:order-2 sm:flex sm:w-auto sm:max-w-none sm:gap-1.5">
+        <nav aria-label={c.follow} className={`order-1 grid w-full max-w-sm ${icons.length === 7 ? "grid-cols-7" : "grid-cols-6"} justify-items-center gap-1 sm:order-2 sm:flex sm:w-auto sm:max-w-none sm:gap-1.5`}>
           {icons.map((i) => (
             <a
               key={i.label}
@@ -63,16 +65,16 @@ export function SiteFooter({ language }: { language: string }) {
             <BrandLogo href={lang === "en" ? "/" : `/${lang}`} size={28} />
           </div>
           <nav aria-label={c.site} className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[13.5px] text-zinc-600 sm:justify-start sm:gap-x-4 sm:text-[13px] sm:text-zinc-500 dark:text-zinc-400">
-            <Link prefetch={false} href={seriesPagePath(lang)} className="hover:text-foreground">{c.nature}</Link>
+            {FEATURES.natureSeries && <Link prefetch={false} href={seriesPagePath(lang)} className="hover:text-foreground">{c.nature}</Link>}
             <Link prefetch={false} href={bibleQuestionsHref(lang)} className="hover:text-foreground">{c.bible}</Link>
             <Link prefetch={false} href={altarHref(lang)} className="hover:text-foreground">{c.altar}</Link>
-            <Link prefetch={false} href={`${prefix(lang)}/faq`} className="hover:text-foreground">{c.faq}</Link>
+            {FEATURES.doctrinalFaq && <Link prefetch={false} href={`${prefix(lang)}/faq`} className="hover:text-foreground">{c.faq}</Link>}
             <Link prefetch={false} href={aboutHref(lang)} className="hover:text-foreground">{c.about}</Link>
           </nav>
           <small className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-card.png" alt="" width={16} height={16} className="h-4 w-4 rounded sm:hidden" />
-            © BranhamSermons.ai
+            © {SITE_NAME}
           </small>
         </div>
       </div>

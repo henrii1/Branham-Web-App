@@ -5,6 +5,7 @@ import { renderMarkdown } from "@/lib/markdown/render";
 import { applyCitations } from "@/lib/markdown/citations";
 import { postprocessChatResponse } from "@/lib/markdown/chatPostprocess";
 import { stripAnswerPrefix } from "@/lib/utils/answerDedup";
+import { adaptAnswerHtml } from "@/lib/markdown/adaptAnswerHtml";
 
 interface TypewriterRendererProps {
   markdown: string;
@@ -31,7 +32,7 @@ export function TypewriterRenderer({
 
 /** The whole answer at once (also in the server HTML), with a short fade-in. */
 function FullAnswer({ markdown }: { markdown: string }) {
-  const html = applyCitations(renderMarkdown(postprocessChatResponse(stripAnswerPrefix(markdown))));
+  const html = adaptAnswerHtml(applyCitations(renderMarkdown(postprocessChatResponse(stripAnswerPrefix(markdown)))));
   return (
     <div
       className="chat-markdown prose prose-sm prose-zinc max-w-none break-words motion-safe:animate-[answer-in_.35s_ease-out] dark:prose-invert prose-headings:font-semibold prose-p:leading-relaxed prose-blockquote:border-l-zinc-300 dark:prose-blockquote:border-l-zinc-600"
@@ -86,7 +87,7 @@ function AnimatedAnswer({ markdown, chunkDelayMs }: { markdown: string; chunkDel
   const visibleMarkdown = chunks.current.slice(0, visibleCount).join("\n\n");
   const processed = postprocessChatResponse(visibleMarkdown);
   const rawHtml = renderMarkdown(processed);
-  const html = complete ? applyCitations(rawHtml) : rawHtml;
+  const html = complete ? adaptAnswerHtml(applyCitations(rawHtml)) : rawHtml;
 
   return (
     <div className="relative">

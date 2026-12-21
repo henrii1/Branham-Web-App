@@ -7,15 +7,17 @@ import { groupFaqItems } from "@/lib/faq/groups";
 import { FaqGroups } from "@/components/seo/FaqGroups";
 import { createClient } from "@/lib/supabase/server";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { IS_BRANHAM, SITE_NAME, SITE_URL } from "@/lib/site/site";
+import { FAQ_PAGE_DESCRIPTION } from "@/lib/faq/faqPageCopy";
 
-const SITE_URL = "https://branhamsermons.ai";
 const OG_IMAGE = `${SITE_URL}/opengraph-image`;
 
 export const metadata: Metadata = {
-  title: { absolute: "Questions of Faith | BranhamSermons.ai" },
+  title: { absolute: `Questions of Faith | ${SITE_NAME}` },
   description:
-    "Prepared answers to the questions people ask about God, the Bible and the teachings of William Marrion Branham, drawn from creation, the Scriptures and his own sermons.",
-  keywords: [
+    FAQ_PAGE_DESCRIPTION.en,
+  keywords: IS_BRANHAM
+    ? [
     "Branham Sermons Assistant",
     "Branham Sermons AI",
     "Branham Sermons",
@@ -24,23 +26,24 @@ export const metadata: Metadata = {
     "William Branham Doctrines",
     "William Branham Beliefs",
     "Branham",
-  ],
+      ]
+    : ["Biblevangel", "Bible questions answered", "Christianity seen in nature", "does God exist"],
   robots: { index: true, follow: true },
   alternates: { canonical: `${SITE_URL}/faq` },
   openGraph: {
-    title: "Questions of Faith | BranhamSermons.ai",
+    title: `Questions of Faith | ${SITE_NAME}`,
     description:
-      "Prepared answers to the questions people ask about God, the Bible and the teachings of William Marrion Branham, drawn from creation, the Scriptures and his own sermons.",
+      FAQ_PAGE_DESCRIPTION.en,
     url: `${SITE_URL}/faq`,
     type: "website",
     images: [{ url: OG_IMAGE }],
-    siteName: "BranhamSermons.ai",
+    siteName: SITE_NAME,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Questions of Faith | BranhamSermons.ai",
+    title: `Questions of Faith | ${SITE_NAME}`,
     description:
-      "Prepared answers to the questions people ask about God, the Bible and the teachings of William Marrion Branham, drawn from creation, the Scriptures and his own sermons.",
+      FAQ_PAGE_DESCRIPTION.en,
     images: [OG_IMAGE],
   },
 };
@@ -98,7 +101,7 @@ export default async function FaqPage() {
               Questions of Faith
             </h1>
             <p className="mb-8 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-              Prepared answers to the questions people ask about God, the Bible and the teachings of William Marrion Branham, drawn from creation, the Scriptures and his own sermons.
+              {FAQ_PAGE_DESCRIPTION.en}
             </p>
 
             <nav className="sr-only" aria-label="All questions">

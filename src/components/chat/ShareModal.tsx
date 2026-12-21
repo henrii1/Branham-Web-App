@@ -7,6 +7,7 @@ import { renderCardToJpeg, renderCardToPng } from "@/lib/share/generateShareCard
 import { generateQrMatrix } from "@/lib/share/generateQrMatrix";
 import { detectWebShare, shareImageFile } from "@/lib/share/webShare";
 import { CARD_DIMENSIONS, ShareCardTemplate, type ShareCardFormat } from "./ShareCardTemplate";
+import { SITE_NAME } from "@/lib/site/site";
 
 // Fixed preview letterbox height — 4:5 and 9:16 cards scale-to-fit inside
 // this same box instead of the modal growing to a full card's height.
@@ -218,7 +219,7 @@ export function ShareModal({
     setNativeShareError(false);
     try {
       await navigator.share({
-        title: "BranhamSermons.ai",
+        title: SITE_NAME,
         text: latestQuestion,
         url: shareUrl,
       });

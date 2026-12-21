@@ -15,8 +15,9 @@ import {
   aboutHref,
   type AboutLang,
 } from "@/lib/about/content";
+import { FEATURES, SITE_NAME, SITE_URL, contactHref } from "@/lib/site/site";
+import { FollowUs } from "@/components/site/FollowUs";
 
-const SITE_URL = "https://branhamsermons.ai";
 const TABLE_URL = "https://table.branham.org/";
 
 const LANG_NAMES: Record<AboutLang, string> = {
@@ -46,7 +47,7 @@ export function buildAboutMetadata(lang: AboutLang): Metadata {
       description: c.metaDescription,
       url,
       type: "website",
-      siteName: "BranhamSermons.ai",
+      siteName: SITE_NAME,
     },
   };
 }
@@ -58,9 +59,9 @@ export function AboutPage({ lang }: { lang: AboutLang }) {
   // Static, first-party strings only — the same applyCitations() pass every
   // assistant answer goes through, so the pill carries the data-references
   // payload ReferencePopover needs to open the real paragraph.
-  const evidenceHtml = applyCitations(
-    `<p>${c.example.evidenceLabel}: [${c.example.citation}]</p>`,
-  );
+  const evidenceHtml = c.example.evidenceLabel
+    ? applyCitations(`<p>${c.example.evidenceLabel}: [${c.example.citation}]</p>`)
+    : `<p class="text-zinc-500 dark:text-zinc-400">${c.example.citation}</p>`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -71,10 +72,10 @@ export function AboutPage({ lang }: { lang: AboutLang }) {
     inLanguage: lang,
     about: {
       "@type": "Organization",
-      name: "BranhamSermons.ai",
-      alternateName: ["Branham Sermons Assistant", "Branham Sermons AI"],
-      url: SITE_URL,
-      email: CONTACT_EMAIL,
+      name: SITE_NAME,
+      ...(FEATURES.contactForm
+        ? { url: SITE_URL }
+        : { alternateName: ["Branham Sermons Assistant", "Branham Sermons AI"], url: SITE_URL, email: CONTACT_EMAIL }),
     },
   };
 
@@ -116,7 +117,7 @@ export function AboutPage({ lang }: { lang: AboutLang }) {
                   </span>
                 ))}
               </div>
-              <p className="text-[13px] text-zinc-500 dark:text-zinc-400">{c.alsoKnownAs}</p>
+              {c.alsoKnownAs && <p className="text-[13px] text-zinc-500 dark:text-zinc-400">{c.alsoKnownAs}</p>}
             </div>
 
             {/* ── Where to start: one path per audience, outsiders first ── */}
@@ -124,7 +125,7 @@ export function AboutPage({ lang }: { lang: AboutLang }) {
               <h2 className="font-display text-[1.7rem] leading-tight text-balance text-foreground">
                 {c.pathsHeading}
               </h2>
-              <SiteTour
+              {FEATURES.siteTour && <SiteTour
                 lang={lang}
                 className="group flex items-center gap-4 rounded-2xl border border-zinc-200 p-2.5 pr-4 text-left transition-colors hover:border-[var(--series-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--series-accent)] dark:border-zinc-700"
               >
@@ -133,7 +134,7 @@ export function AboutPage({ lang }: { lang: AboutLang }) {
                   <span className="font-display text-[1.2rem] leading-tight text-foreground">{TOUR_COPY[lang].label}</span>
                   <span className="text-[14px] text-zinc-500 dark:text-zinc-400">{TOUR_COPY[lang].note}</span>
                 </span>
-              </SiteTour>
+              </SiteTour>}
               <ul className="flex flex-col">
                 {c.paths.map((path) => (
                   <li
@@ -207,10 +208,10 @@ export function AboutPage({ lang }: { lang: AboutLang }) {
                     {c.isntChurch.body}
                   </p>
                   <a
-                    href={`mailto:${CONTACT_EMAIL}`}
+                    href={contactHref(lang)}
                     className="text-sm font-medium text-blue-700 hover:underline dark:text-blue-300"
                   >
-                    {CONTACT_EMAIL}
+                    {FEATURES.contactForm ? c.connectButton : CONTACT_EMAIL}
                   </a>
                 </div>
                 <div className="flex flex-col gap-2 rounded-2xl bg-[var(--surface-soft)] px-[18px] pt-[18px] pb-5">
@@ -220,14 +221,16 @@ export function AboutPage({ lang }: { lang: AboutLang }) {
                   <p className="text-[14.5px] leading-relaxed text-zinc-600 dark:text-zinc-300">
                     {c.isntTable.body}
                   </p>
-                  <a
-                    href={TABLE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-medium text-blue-700 hover:underline dark:text-blue-300"
-                  >
-                    {c.isntTable.linkLabel}
-                  </a>
+                  {c.isntTable.linkLabel && (
+                    <a
+                      href={TABLE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-medium text-blue-700 hover:underline dark:text-blue-300"
+                    >
+                      {c.isntTable.linkLabel}
+                    </a>
+                  )}
                 </div>
               </div>
             </section>
@@ -238,6 +241,7 @@ export function AboutPage({ lang }: { lang: AboutLang }) {
                 {c.connectHeading}
               </h2>
               <p className="text-[15.5px] text-zinc-600 dark:text-zinc-300">{c.connectBody}</p>
+              {FEATURES.whatsappChannel ? (<>
               <a
                 href={WHATSAPP_CHANNEL_URL}
                 target="_blank"
@@ -253,6 +257,15 @@ export function AboutPage({ lang }: { lang: AboutLang }) {
                   {CONTACT_EMAIL}
                 </a>
               </p>
+              </>) : (<>
+                <FollowUs language={lang} tone="plain" />
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  {c.emailLead}{" "}
+                  <Link href={contactHref(lang)} className="font-medium text-foreground underline decoration-zinc-300 underline-offset-4 dark:decoration-zinc-600">
+                    {c.connectButton}
+                  </Link>
+                </p>
+              </>)}
             </section>
           </article>
           <SiteFooter language={lang} />

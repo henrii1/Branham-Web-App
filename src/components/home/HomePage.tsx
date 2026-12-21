@@ -6,14 +6,15 @@ import { WhatsAppIcon, YouTubeIcon } from "@/components/site/SocialIcons";
 import { HomeAltarCard } from "./HomeAltarCard";
 import { VideoCard } from "./VideoCard";
 import { SiteTour } from "@/components/site/SiteTour";
+import { FollowUs } from "@/components/site/FollowUs";
 import { seriesPagePath } from "@/lib/faq/series";
 import { HOME_COPY, bibleQuestionsHref, chatHref } from "@/lib/site/home";
 import type { HomeData } from "@/lib/site/homeData";
 import { homeHref, type SiteLang } from "@/lib/site/siteLanguage";
 import { WHATSAPP_CHANNEL_URL, YOUTUBE_CHANNEL_URL } from "@/lib/site/social";
 import type { YouTubeVideo } from "@/lib/site/youtube";
+import { FEATURES, SITE_NAME, SITE_URL } from "@/lib/site/site";
 
-const SITE_URL = "https://branhamsermons.ai";
 const LANG_HREFS = { en: homeHref("en"), fr: homeHref("fr"), es: homeHref("es") };
 
 export function buildHomeMetadata(lang: SiteLang): Metadata {
@@ -27,7 +28,7 @@ export function buildHomeMetadata(lang: SiteLang): Metadata {
       canonical: url,
       languages: { en: SITE_URL, fr: `${SITE_URL}/fr`, es: `${SITE_URL}/es`, "x-default": SITE_URL },
     },
-    openGraph: { title: c.heroTitle, description: c.metaDescription, url, type: "website", siteName: "BranhamSermons.ai", locale: lang },
+    openGraph: { title: c.heroTitle, description: c.metaDescription, url, type: "website", siteName: SITE_NAME, locale: lang },
     twitter: { card: "summary_large_image", title: c.heroTitle, description: c.metaDescription },
   };
 }
@@ -79,10 +80,12 @@ export function HomePage({ lang, data, videos }: { lang: SiteLang; data: HomeDat
               </Link>
             </p>
           )}
-          <SiteTour
-            lang={lang}
-            className="mt-6 inline-flex items-center gap-2.5 rounded-full text-[14.5px] font-medium text-[#edf0e8] transition-colors hover:text-[var(--home-leaf)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--home-leaf)] [@media(max-height:760px)]:mt-4"
-          />
+          {FEATURES.siteTour && (
+            <SiteTour
+              lang={lang}
+              className="mt-6 inline-flex items-center gap-2.5 rounded-full text-[14.5px] font-medium text-[#edf0e8] transition-colors hover:text-[var(--home-leaf)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--home-leaf)] [@media(max-height:760px)]:mt-4"
+            />
+          )}
         </div>
       </section>
 
@@ -213,21 +216,25 @@ export function HomePage({ lang, data, videos }: { lang: SiteLang; data: HomeDat
             </div>
             <div className="flex flex-col gap-7">
               <HomeAltarCard lang={lang} copy={{ label: c.altarLabel, open: c.altarOpen, preparing: c.altarPreparing }} />
-              <div className="rounded-[22px] bg-[#1f7a4c] p-7 text-white">
-                <h3 className="font-display text-[1.6rem] leading-tight font-medium">{c.channelTitle}</h3>
-                <p className="mt-2.5 text-[15px] leading-normal text-white/85">{c.channelBody}</p>
-                <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-medium text-[#1f7a4c] hover:bg-[#edf0e8]">
-                  <WhatsAppIcon className="h-5 w-5" />
-                  {c.channelButton}
-                </a>
-              </div>
+              {FEATURES.whatsappChannel ? (
+                <div className="rounded-[22px] bg-[#1f7a4c] p-7 text-white">
+                  <h3 className="font-display text-[1.6rem] leading-tight font-medium">{c.channelTitle}</h3>
+                  <p className="mt-2.5 text-[15px] leading-normal text-white/85">{c.channelBody}</p>
+                  <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-medium text-[#1f7a4c] hover:bg-[#edf0e8]">
+                    <WhatsAppIcon className="h-5 w-5" />
+                    {c.channelButton}
+                  </a>
+                </div>
+              ) : (
+                <FollowUs language={lang} tone="dark" />
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── The sermons: quiet, last ─────────────────────────── */}
-      <section className="bg-[var(--home-day)] pb-24">
+      {/* ── The sermons: quiet, last (BranhamSermons.ai only) ── */}
+      {FEATURES.sermonSearch && <section className="bg-[var(--home-day)] pb-24">
         <div className="mx-auto max-w-[72rem] px-4 sm:px-6">
           <div className="grid items-center gap-6 border-t border-[var(--home-line)] pt-10 md:grid-cols-[1fr_auto]">
             <div>
@@ -239,7 +246,8 @@ export function HomePage({ lang, data, videos }: { lang: SiteLang; data: HomeDat
             </Link>
           </div>
         </div>
-      </section>
+      </section>}
+      {!FEATURES.sermonSearch && <div className="bg-[var(--home-day)] pb-16" />}
 
       <SiteFooter language={lang} />
       <p className="bg-[var(--home-day)] pb-6 text-center text-[11.5px] text-zinc-500 dark:text-zinc-400">{c.photoCredit}</p>

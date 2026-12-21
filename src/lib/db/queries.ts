@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { isFollowupFaqKind, type FollowupFaqKind } from "@/lib/faq/groups";
+import { FEATURES } from "@/lib/site/site";
+import { adaptAnswerMarkdown } from "@/lib/markdown/adaptAnswerHtml";
 
 export interface ConversationRow {
   id: string;
@@ -59,12 +61,14 @@ export async function fetchConversations(
   // conversations without any matching assistant message are excluded.
   // The inner join can return the same conversation multiple times (one
   // per matching child row); we dedupe in JS while preserving order.
-  const { data, error } = await supabase
+  let query = supabase
     .from("conversations")
     .select(`${CONVERSATION_COLUMNS}, chat_messages!inner(id)`)
     .eq("user_id", userId)
-    .eq("chat_messages.role", "assistant")
-    .order("updated_at", { ascending: false });
+    .eq("chat_messages.role", "assistant");
+  // Biblevangel lists only Bible and nature chats (one account serves both sites).
+  if (!FEATURES.sermonSearch) query = query.not("source_faq_kind", "is", null);
+  const { data, error } = await query.order("updated_at", { ascending: false });
 
   if (error) throw error;
   if (!data) return [];
@@ -249,7 +253,7 @@ export async function fetchSeoPageClient(
   if (error) throw error;
   if (!data) return null;
   const { faq_groups: group, ...row } = data as typeof data & { faq_groups: { kind: string } | null };
-  return { ...row, followup_kind: isFollowupFaqKind(group?.kind) ? group.kind : null };
+  return { ...row, answer_markdown: adaptAnswerMarkdown(row.answer_markdown), followup_kind: isFollowupFaqKind(group?.kind) ? group.kind : null };
 }
 
 export async function fetchUserLanguage(

@@ -1,3 +1,4 @@
+import { IS_BIBLEVANGEL, SITE_NAME } from "@/lib/site/site";
 import Image from "next/image";
 import Link from "next/link";
 import logo from "../../../logo.png";
@@ -23,7 +24,7 @@ export function BrandLogo({
     <>
       <Image
         src={logo}
-        alt="BranhamSermons.ai logo"
+        alt={`${SITE_NAME} logo`}
         width={size}
         height={size}
         priority={priority}
@@ -34,7 +35,7 @@ export function BrandLogo({
           className={`font-display text-base leading-[1.05] font-semibold text-foreground ${nameClassName}`.trim()}
         >
           {/* Wraps as "Branham / Sermons.ai" when a narrow header needs it. */}
-          Branham<wbr />Sermons.ai
+          {IS_BIBLEVANGEL ? SITE_NAME : <>Branham<wbr />Sermons.ai</>}
         </span>
       )}
     </>
@@ -47,7 +48,7 @@ export function BrandLogo({
       prefetch={false}
       href={href}
       className={`inline-flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-90 ${className}`.trim()}
-      aria-label="BranhamSermons.ai home"
+      aria-label={`${SITE_NAME} home`}
     >
       {content}
     </Link>

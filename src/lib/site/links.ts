@@ -7,6 +7,7 @@
  */
 
 import { POSITIONING } from "./positioning";
+import { SITE_NAME } from "./site";
 
 export type LinksLang = "en" | "es" | "fr";
 
@@ -30,11 +31,12 @@ export interface LinksCopy {
   sermonsNote: string;
   followUs: string;
   about: string;
+  contact: string;
 }
 
 export const LINKS_COPY: Record<LinksLang, LinksCopy> = {
   en: {
-    metaTitle: "BranhamSermons.ai: links",
+    metaTitle: `${SITE_NAME}: links`,
     tagline: POSITIONING.en.short,
     channelButton: "Join the WhatsApp channel",
     channelNote: "Daily Christian growth, and posts on why Christianity",
@@ -52,10 +54,11 @@ export const LINKS_COPY: Record<LinksLang, LinksCopy> = {
     sermonsTitle: "Search the sermons",
     sermonsNote: "Get answers from Brother Branham’s sermons, every quote cited",
     followUs: "Follow us",
-    about: "About BranhamSermons.ai",
+    about: `About ${SITE_NAME}`,
+    contact: "Contact us",
   },
   es: {
-    metaTitle: "BranhamSermons.ai: enlaces",
+    metaTitle: `${SITE_NAME}: enlaces`,
     tagline: POSITIONING.es.short,
     channelButton: "Unirse al canal de WhatsApp",
     channelNote: "Crecimiento cristiano diario y publicaciones sobre el porqué del cristianismo",
@@ -73,10 +76,11 @@ export const LINKS_COPY: Record<LinksLang, LinksCopy> = {
     sermonsTitle: "Buscar en los sermones",
     sermonsNote: "Respuestas de los sermones del Hermano Branham, con cada cita indicada",
     followUs: "Síganos",
-    about: "Acerca de BranhamSermons.ai",
+    about: `Acerca de ${SITE_NAME}`,
+    contact: "Contáctenos",
   },
   fr: {
-    metaTitle: "BranhamSermons.ai : liens",
+    metaTitle: `${SITE_NAME} : liens`,
     tagline: POSITIONING.fr.short,
     channelButton: "Rejoindre la chaîne WhatsApp",
     channelNote: "Grandir chaque jour dans la foi, et des publications sur le pourquoi du christianisme",
@@ -94,7 +98,8 @@ export const LINKS_COPY: Record<LinksLang, LinksCopy> = {
     sermonsTitle: "Rechercher dans les sermons",
     sermonsNote: "Des réponses tirées des sermons de Frère Branham, chaque citation indiquée",
     followUs: "Suivez-nous",
-    about: "À propos de BranhamSermons.ai",
+    about: `À propos de ${SITE_NAME}`,
+    contact: "Nous contacter",
   },
 };
 

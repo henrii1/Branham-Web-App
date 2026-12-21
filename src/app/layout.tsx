@@ -1,4 +1,5 @@
 import { POSITIONING, SITE_TITLE } from "@/lib/site/positioning";
+import { CONTACT_EMAIL, FEATURES, IS_BIBLEVANGEL, SITE_NAME, SITE_URL, contactHref } from "@/lib/site/site";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Fraunces, Geist, Geist_Mono, Newsreader } from "next/font/google";
@@ -47,23 +48,34 @@ export const viewport: Viewport = {
 // so the existing rankings on "Branham Sermons Assistant" / "Branham Sermons AI"
 // are reinforced before secondary terms get any signal. Google ignores the
 // meta tag itself, but Bing / Yandex / DuckDuckGo / Kagi still use it.
-const SITE_KEYWORDS = [
-  "Branham Sermons Assistant",
-  "Branham Sermons AI",
-  "Branham Sermons search",
-  "Branham Sermons",
-  "Branham messages",
-  "William Branham Messages",
-  "William Branham Doctrines",
-  "William Branham Beliefs",
-  "Branham",
-];
+const SITE_KEYWORDS = IS_BIBLEVANGEL
+  ? [
+      "Biblevangel",
+      "Bible questions answered",
+      "Christianity seen in nature",
+      "does God exist",
+      "ask the Bible",
+      "family devotional",
+      "daily devotion",
+      "Bible study",
+    ]
+  : [
+      "Branham Sermons Assistant",
+      "Branham Sermons AI",
+      "Branham Sermons search",
+      "Branham Sermons",
+      "Branham messages",
+      "William Branham Messages",
+      "William Branham Doctrines",
+      "William Branham Beliefs",
+      "Branham",
+    ];
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://branhamsermons.ai"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: "%s | BranhamSermons.ai",
+    template: `%s | ${SITE_NAME}`,
   },
   description: POSITIONING.en.medium,
   keywords: SITE_KEYWORDS,
@@ -77,19 +89,18 @@ export const metadata: Metadata = {
   },
 };
 
+// The old names stay as alternate names so existing rankings carry over (BranhamSermons.ai only).
+const ALTERNATE_NAMES = IS_BIBLEVANGEL
+  ? []
+  : ["Branham Sermons Assistant", "Branham Sermons AI", "Branham Sermons search", "Branham Sermons", "Branham Messages"];
+
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "@id": "https://branhamsermons.ai/#website",
-  name: "BranhamSermons.ai",
-  alternateName: [
-    "Branham Sermons Assistant",
-    "Branham Sermons AI",
-    "Branham Sermons search",
-    "Branham Sermons",
-    "Branham Messages",
-  ],
-  url: "https://branhamsermons.ai",
+  "@id": `${SITE_URL}/#website`,
+  name: SITE_NAME,
+  ...(ALTERNATE_NAMES.length ? { alternateName: ALTERNATE_NAMES } : {}),
+  url: SITE_URL,
   // Schema.org `keywords` is recognised by structured-data parsers and
   // helps with entity-cluster recall for the secondary terms.
   keywords: SITE_KEYWORDS.join(", "),
@@ -98,37 +109,35 @@ const websiteJsonLd = {
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  "@id": "https://branhamsermons.ai/#organization",
-  name: "BranhamSermons.ai",
-  alternateName: [
-    "Branham Sermons Assistant",
-    "Branham Sermons AI",
-    "Branham Sermons search",
-  ],
-  url: "https://branhamsermons.ai",
+  "@id": `${SITE_URL}/#organization`,
+  name: SITE_NAME,
+  ...(ALTERNATE_NAMES.length ? { alternateName: ALTERNATE_NAMES.slice(0, 3) } : {}),
+  url: SITE_URL,
   logo: {
     "@type": "ImageObject",
-    url: "https://branhamsermons.ai/logo.png",
+    url: `${SITE_URL}/logo.png`,
     width: 1024,
     height: 1024,
   },
-  image: "https://branhamsermons.ai/logo.png",
+  image: `${SITE_URL}/logo.png`,
   // Topics this organisation is authoritative on. Helps Google's
   // knowledge-graph place us in the right entity cluster.
-  knowsAbout: [
-    "William Marrion Branham",
-    "Branham Sermons",
-    "Branham Messages",
-    "William Branham Doctrines",
-    "William Branham Beliefs",
-    "Serpent Seed doctrine",
-    "Seven Church Ages",
-    "Godhead",
-    "Baptism in Jesus' Name",
-  ],
+  knowsAbout: IS_BIBLEVANGEL
+    ? ["Bible", "Christianity", "Existence of God", "Creation", "Christian devotional", "Salvation"]
+    : [
+        "William Marrion Branham",
+        "Branham Sermons",
+        "Branham Messages",
+        "William Branham Doctrines",
+        "William Branham Beliefs",
+        "Serpent Seed doctrine",
+        "Seven Church Ages",
+        "Godhead",
+        "Baptism in Jesus' Name",
+      ],
   contactPoint: {
     "@type": "ContactPoint",
-    email: "info@branhamsermons.ai",
+    ...(FEATURES.contactForm ? { url: `${SITE_URL}${contactHref("en")}` } : { email: CONTACT_EMAIL }),
     contactType: "customer support",
   },
 };
@@ -136,11 +145,8 @@ const organizationJsonLd = {
 const siteNavigationJsonLd = {
   "@context": "https://schema.org",
   "@type": "SiteNavigationElement",
-  name: ["Chat", "Questions of Faith"],
-  url: [
-    "https://branhamsermons.ai/chat",
-    "https://branhamsermons.ai/faq",
-  ],
+  name: ["Chat", FEATURES.doctrinalFaq ? "Questions of Faith" : "Bible Questions"],
+  url: [`${SITE_URL}/chat`, FEATURES.doctrinalFaq ? `${SITE_URL}/faq` : `${SITE_URL}/faq/bible`],
 };
 
 export default async function RootLayout({

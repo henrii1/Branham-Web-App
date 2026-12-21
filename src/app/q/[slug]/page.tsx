@@ -1,12 +1,12 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { fetchAdjacentSeoPages, fetchFollowupKind, fetchNatureSeriesPosition, fetchSeoPage } from "@/lib/db/seo-queries";
 import { SeoShell } from "@/components/seo/SeoShell";
 import { renderMarkdown } from "@/lib/markdown/render";
 import { postprocessChatResponse } from "@/lib/markdown/chatPostprocess";
 import { createClient } from "@/lib/supabase/server";
+import { SITE_NAME, SITE_URL, siteTitle, FEATURES, SITES } from "@/lib/site/site";
 
-const SITE_URL = "https://branhamsermons.ai";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -37,7 +37,7 @@ export async function generateMetadata({
     return { title: "Not Found" };
   }
 
-  const title = page.meta_title || `${page.question} | BranhamSermons.ai`;
+  const title = siteTitle(page.meta_title || `${page.question} | ${SITE_NAME}`);
   const description =
     page.meta_description || stripMarkdownToPlain(page.answer_markdown).slice(0, 155);
   const canonicalUrl = `${SITE_URL}/q/${slug}`;
@@ -56,7 +56,7 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "article",
-      siteName: "BranhamSermons.ai",
+      siteName: SITE_NAME,
     },
     twitter: {
       card: "summary_large_image",
@@ -92,6 +92,8 @@ export default async function SeoQuestionPage({ params }: PageProps) {
     notFound();
   }
   const followupKind = await fetchFollowupKind(page.group_id);
+  // The nature series moved to Biblevangel: its pages redirect there, permanently.
+  if (followupKind === "nature" && !FEATURES.natureSeries) permanentRedirect(`${SITES.biblevangel.url}/q/${slug}`);
   const series = followupKind === "nature" ? await fetchNatureSeriesPosition(slug, "en") : null;
 
   const canonicalUrl = `${SITE_URL}/q/${slug}`;
@@ -102,7 +104,7 @@ export default async function SeoQuestionPage({ params }: PageProps) {
 
   const appOrg = {
     "@type": "Organization",
-    name: "BranhamSermons.ai",
+    name: SITE_NAME,
     url: SITE_URL,
   };
 
@@ -125,7 +127,7 @@ export default async function SeoQuestionPage({ params }: PageProps) {
     author: appOrg,
     publisher: {
       "@type": "Organization",
-      name: "BranhamSermons.ai",
+      name: SITE_NAME,
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",

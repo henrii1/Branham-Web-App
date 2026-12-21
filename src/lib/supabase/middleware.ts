@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { INTERNAL_AUTH_HEADER } from "@/lib/security/requestHeaders";
 import { isSiteLang, parseAcceptLanguage, pickBrowserLanguage, SITE_LANG_COOKIE } from "@/lib/site/siteLanguage";
 import { ALTAR_VIEW_COOKIE } from "@/lib/altar/strings";
+import { FEATURES } from "@/lib/site/site";
+import { buildSiteRouting } from "@/lib/site/siteRouting";
 
 type CookieOptions = Parameters<NextResponse["cookies"]["set"]>[2];
 
@@ -12,7 +14,7 @@ function sanitizeRedirectPath(path: string | null): string {
 }
 
 /**
- * Canonical host redirect: www.branhamsermons.ai → branhamsermons.ai.
+ * Canonical host redirect: www.<site> → <site> (both sites).
  * Both hosts otherwise return 200, which splits ranking signals and reads
  * as duplicate content. A 308 (permanent, method-preserving) consolidates
  * everything onto the apex domain. Localhost and the apex itself are
@@ -43,6 +45,7 @@ const CRAWLER_RE = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|preview|
  * 307: the answer depends on the reader, never cache it as permanent.
  */
 function buildHomeLanguageRedirect(request: NextRequest): NextResponse | null {
+  if (!FEATURES.homePage) return null; // BranhamSermons.ai: the home page is the chat, in the reader's language
   if (request.nextUrl.pathname !== "/" || request.method !== "GET") return null;
   if (CRAWLER_RE.test(request.headers.get("user-agent") ?? "")) return null;
   const saved = request.cookies.get(SITE_LANG_COOKIE)?.value;
@@ -68,6 +71,7 @@ function buildHomeLanguageRedirect(request: NextRequest): NextResponse | null {
 const ALTAR_PATH_RE = /^(\/(?:fr|es))?\/altar(\/\d{4}-\d{2}-\d{2})?\/?$/;
 
 function buildAltarViewRedirect(request: NextRequest): NextResponse | null {
+  if (FEATURES.generalAltarOnly) return null;
   if (request.method !== "GET" || request.cookies.get(ALTAR_VIEW_COOKIE)?.value !== "general") return null;
   const m = request.nextUrl.pathname.match(ALTAR_PATH_RE);
   if (!m || request.nextUrl.searchParams.has("full")) return null;
@@ -98,6 +102,9 @@ function shouldForceHttps(request: NextRequest): boolean {
 }
 
 export async function updateSession(request: NextRequest) {
+  const siteRouting = buildSiteRouting(request);
+  if (siteRouting) return siteRouting;
+
   const apexRedirect = buildApexRedirect(request);
   if (apexRedirect) return apexRedirect;
 

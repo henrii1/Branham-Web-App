@@ -1,4 +1,5 @@
 import type { AltarLanguage } from "./types";
+import { FEATURES } from "@/lib/site/site";
 
 /** Family Altar page copy. Dates and weekday names come from Intl, not here. */
 export const ALTAR_STRINGS = {
@@ -147,7 +148,8 @@ export type AltarStrings = (typeof ALTAR_STRINGS)[AltarLanguage];
 /** The Family Altar page; `general` = the general-audience version (/altar/r, see general.ts). */
 export function altarHref(language: string, general = false): string {
   const base = language === "es" || language === "fr" ? `/${language}/altar` : "/altar";
-  return general ? `${base}/r` : base;
+  // Biblevangel has only the general version, at the plain /altar address.
+  return general && !FEATURES.generalAltarOnly ? `${base}/r` : base;
 }
 
 /** One day's page, e.g. /altar/2026-10-12 (or /altar/r/2026-10-12) — the link people share. */

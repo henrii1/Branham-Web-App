@@ -1,5 +1,6 @@
 import { POSITIONING } from "@/lib/site/positioning";
 import { ImageResponse } from "next/og";
+import { SITE_NAME, SITE_URL } from "@/lib/site/site";
 
 export const size = {
   width: 1200,
@@ -39,7 +40,7 @@ export default function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            BranhamSermons.ai
+            {SITE_NAME}
           </div>
           <div
             style={{
@@ -56,7 +57,7 @@ export default function OpenGraphImage() {
         {/* App logo from public/logo.png */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="https://branhamsermons.ai/logo.png"
+          src={`${SITE_URL}/logo.png`}
           width={280}
           height={280}
           alt=""

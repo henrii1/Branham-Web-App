@@ -5,8 +5,9 @@
 // children), so the PNG stays well under WhatsApp's ~300 KB preview limit.
 
 import { ALTAR_OG_BRAND, ALTAR_IMAGE_DOMAIN } from "@/lib/altar/renderAltarOgImage";
+import { SITE_URL } from "@/lib/site/site";
 
-const SITE = "https://branhamsermons.ai";
+const SITE = SITE_URL;
 export const NATURE_SERIES_OG_SIZE = { width: 1200, height: 630 };
 const MAX_PARTS_SHOWN = 4;
 
