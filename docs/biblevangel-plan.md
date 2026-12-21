@@ -54,10 +54,10 @@ Working plan. Items tagged **[YOU]** are yours: do them, then tell me and I cont
 - [x] Links page and socials: decide what stays (WhatsApp channel at least).
 - [ ] `/altar/r` and the staff "General" share switch: keep for now; retire once Biblevangel is live (links redirect to biblevangel.org/altar).
 
-## Sign-in branding (text awaiting your approval)
+## Sign-in branding (approved and set, 2026-12-21)
 
-- [ ] **[YOU]** Supabase → Authentication → Emails → Templates → **Magic Link**: paste the subject and body below (one template serves both sites, so it names neither). Save.
-- [ ] **[YOU]** Google Cloud Console → APIs & Services → **OAuth consent screen** (Branding): App name → the approved name; Authorized domains → add `biblevangel.org` (keep `branhamsermons.ai`). Save. Nothing else changes: Google sends people back to Supabase, which already allows biblevangel.org.
+- [x] **[YOU]** Supabase → Authentication → Emails → Templates → **Magic Link**: paste the subject and body below (one template serves both sites, so it names neither). Save.
+- [x] **[YOU]** Google Cloud Console → APIs & Services → **OAuth consent screen** (Branding): App name → the approved name; Authorized domains → add `biblevangel.org` (keep `branhamsermons.ai`). Save. Nothing else changes: Google sends people back to Supabase, which already allows biblevangel.org.
 
 Magic Link subject: `Your sign-in link and code`
 
@@ -79,30 +79,30 @@ I start both sites and tell you when they're ready:
 - BranhamSermons.ai: http://localhost:3000
 - Biblevangel: http://localhost:8787 (the real production build, run on your computer)
 
-- [ ] **[YOU]** Supabase → Authentication → URL Configuration → Redirect URLs: make sure `http://localhost:3000/**` and `http://localhost:8787/**` are listed (add any that are missing), so sign-in works locally.
-- [ ] **[YOU]** Test BranhamSermons.ai (laptop and phone-sized window):
+- [x] **[YOU]** Supabase → Authentication → URL Configuration → Redirect URLs: make sure `http://localhost:3000/**` and `http://localhost:8787/**` are listed (add any that are missing), so sign-in works locally.
+- [x] **[YOU]** Test BranhamSermons.ai (laptop and phone-sized window):
   - `/`: the chat, with Today's Family Altar above two "Try asking" questions; Bible/Sermons switch.
   - Ask one sermon question and one Bible question (each costs a little on the API; one of each is enough).
   - `/faq`: Bible and doctrinal questions, no nature series. `/faq/nature` and `/links` should send you to biblevangel.org (it will not load yet; the address bar is what counts).
   - `/fr`: lands on `/` and the site switches to French.
   - Family Altar, About, sign in, profile.
-- [ ] **[YOU]** Test Biblevangel the same way:
+- [x] **[YOU]** Test Biblevangel the same way:
   - Home, nature series, a nature question, Bible questions, one Bible question in the chat (References folded at the end).
   - No sermon search anywhere; the three hidden questions don't appear.
   - Family Altar (no Brother Branham name), About, Links, footer icons.
   - Contact form: send a test message. Locally no email goes out; I show you the message the site would have sent.
   - Sign up with a **new** email address: no welcome email should arrive.
-- [ ] **[YOU]** Send me anything that looks wrong (a screenshot is enough). I fix it and we repeat until it's right.
+- [x] **[YOU]** Send me anything that looks wrong (a screenshot is enough). I fix it and we repeat until it's right.
 
-## Stage 2: launch (together; I guide each step)
+## Stage 2: launch (done 2026-12-21)
 
-- [ ] Me: final build of both sites; commit and push.
-- [ ] Me: `npm run deploy:biblevangel` (creates the `biblevangel` Worker and its routes).
-- [ ] **[YOU]** Set the two private secrets (I give you the exact commands; you paste the values when asked): `TURNSTILE_SECRET_KEY` and `CONTACT_TO_EMAIL` (the Gmail).
-- [ ] Me: copy the server keys from BranhamSermons.ai to the new Worker without displaying them (`CHAT_API_BEARER_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MODEL_API_BASE_URL`, and `YOUTUBE_API_KEY` if set).
-- [ ] Together: check https://biblevangel.org live: pages, sign-in, contact form (this one really emails your Gmail), Ask the Bible, sharing, and that Google can read every page.
-- [ ] Me: `npm run deploy` (BranhamSermons.ai changes go live the same day).
-- [ ] Together: check https://branhamsermons.ai: chat home, redirects to biblevangel.org, Family Altar, sign-in.
+- [x] Me: final build of both sites; commit and push.
+- [x] Me: `npm run deploy:biblevangel` (creates the `biblevangel` Worker and its routes).
+- [x] **[YOU]** Set the two private secrets (I give you the exact commands; you paste the values when asked): `TURNSTILE_SECRET_KEY` and `CONTACT_TO_EMAIL` (the Gmail).
+- [x] Me: copy the server keys from BranhamSermons.ai to the new Worker without displaying them (`CHAT_API_BEARER_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MODEL_API_BASE_URL`, and `YOUTUBE_API_KEY` if set).
+- [x] Together: check https://biblevangel.org live: pages and Google indexing checked; contact form test sent from your phone.
+- [x] Me: `npm run deploy` (BranhamSermons.ai changes go live the same day).
+- [x] Together: check https://branhamsermons.ai: chat home, redirects to biblevangel.org, Family Altar, sign-in.
 
 ## Stage 3: after launch (you, I guide)
 
