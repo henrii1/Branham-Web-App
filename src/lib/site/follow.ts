@@ -18,19 +18,19 @@ export interface FollowCopy {
 export const FOLLOW_COPY: Record<SiteLang, FollowCopy> = {
   en: {
     title: "Follow us",
-    body: "Short films on what creation shows about God, and Bible answers to share. New every week on YouTube, TikTok and Instagram.",
+    body: "Short films on what creation shows about God, and Bible answers to share. New every week on YouTube, TikTok, Instagram and Facebook.",
     note: "New films and Bible answers every week",
     label: "Follow us",
   },
   fr: {
     title: "Suivez-nous",
-    body: "De courts films sur ce que la création montre de Dieu, et des réponses bibliques à partager. Du nouveau chaque semaine sur YouTube, TikTok et Instagram.",
+    body: "De courts films sur ce que la création montre de Dieu, et des réponses bibliques à partager. Du nouveau chaque semaine sur YouTube, TikTok, Instagram et Facebook.",
     note: "De nouveaux films et des réponses bibliques chaque semaine",
     label: "Suivez-nous",
   },
   es: {
     title: "Síganos",
-    body: "Videos breves sobre lo que la creación muestra acerca de Dios, y respuestas bíblicas para compartir. Novedades cada semana en YouTube, TikTok e Instagram.",
+    body: "Videos breves sobre lo que la creación muestra acerca de Dios, y respuestas bíblicas para compartir. Novedades cada semana en YouTube, TikTok, Instagram y Facebook.",
     note: "Nuevos videos y respuestas bíblicas cada semana",
     label: "Síganos",
   },

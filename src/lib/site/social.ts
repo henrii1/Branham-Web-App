@@ -21,4 +21,4 @@ export const SOCIAL_LINKS = {
 export type SocialKey = keyof typeof SOCIAL_LINKS;
 
 /** Biblevangel's "Follow us" invitation, in this order (the WhatsApp channel stays with BranhamSermons.ai). */
-export const FOLLOW_KEYS: SocialKey[] = ["youtube", "tiktok", "instagram"];
+export const FOLLOW_KEYS: SocialKey[] = ["youtube", "tiktok", "instagram", "facebook"];

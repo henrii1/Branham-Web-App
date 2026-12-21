@@ -15,7 +15,7 @@ Working plan. Items tagged **[YOU]** are yours: do them, then tell me and I cont
 - Nature series, Bible questions, Bible search (chat, Bible mode only), links page, About, contact form, podcast (later).
 - Family Altar = the existing general version (`/altar/r` today), served as `/altar`.
 - References and Reader Notes always closed behind a drop-down.
-- Calls to action = follow our socials (YouTube, TikTok, Instagram) and podcasts. Never the WhatsApp channel.
+- Calls to action = follow our socials (YouTube, TikTok, Instagram, Facebook) and podcasts. Never the WhatsApp channel.
 - No welcome emails, no Postmark, no admin tools. Nature FAQs are still added from BranhamSermons.ai.
 - Same logo, same Supabase, same Model API, same Cloudflare account.
 

@@ -28,7 +28,7 @@ export function socialIcon(key: SocialKey, className?: string): ReactNode {
 const asLang = (l: string): SiteLang => (l === "fr" || l === "es" ? l : "en");
 
 /**
- * Biblevangel's call to action: follow us on YouTube, TikTok, Instagram.
+ * Biblevangel's call to action: follow us on YouTube, TikTok, Instagram, Facebook.
  * "dark" sits on the home page's green card, "card" on a page (end of the
  * nature series, Family Altar), "plain" is the buttons alone.
  */

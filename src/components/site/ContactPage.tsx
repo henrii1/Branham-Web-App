@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ContactForm } from "@/components/site/ContactForm";
+import { FollowUs } from "@/components/site/FollowUs";
 import { CONTACT_COPY } from "@/lib/site/contact";
 import { SITE_NAME, SITE_URL, contactHref } from "@/lib/site/site";
 import type { SiteLang } from "@/lib/site/siteLanguage";
@@ -32,6 +33,7 @@ export function ContactPage({ lang }: { lang: SiteLang }) {
           </div>
           <ContactForm copy={c} language={lang} />
           <p className="text-[13.5px] text-zinc-500 dark:text-zinc-400">{c.churchNote}</p>
+          <FollowUs language={lang} />
         </div>
         <SiteFooter language={lang} />
       </main>
