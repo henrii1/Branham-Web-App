@@ -46,10 +46,11 @@
       ],
       "send_email": [{ "name": "EMAIL" }],
       "routes": [
-        { "pattern": "biblevangel.org/*", "zone_name": "biblevangel.org" },
-        { "pattern": "www.biblevangel.org/*", "zone_name": "biblevangel.org" },
-        { "pattern": "bibleevangel.org/*", "zone_name": "bibleevangel.org" },
-        { "pattern": "www.bibleevangel.org/*", "zone_name": "bibleevangel.org" }
+        // Custom domains: Cloudflare creates the DNS records and certificates.
+        { "pattern": "biblevangel.org", "custom_domain": true },
+        { "pattern": "www.biblevangel.org", "custom_domain": true }
+        // If bibleevangel.org is bought: add its two routes here (zone
+        // "bibleevangel.org"); siteRouting.ts already redirects it.
       ]
     }
   }
