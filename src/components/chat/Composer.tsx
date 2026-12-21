@@ -92,9 +92,22 @@ export function Composer({
       el.style.overflowY = height > max ? "auto" : "hidden";
     };
     fit();
-    // The width (and so the hint's wrapping) changes on rotation.
+    // Re-fit whenever the box's own width changes: rotation, and the mic
+    // button appearing after hydration (which narrows the box on phones and
+    // made the hint wrap onto a hidden second line). Height changes are
+    // ignored, so fitting never re-triggers itself.
+    let lastWidth = el.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.offsetWidth === lastWidth) return;
+      lastWidth = el.offsetWidth;
+      fit();
+    });
+    observer.observe(el);
     window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
   }, [displayValue, shownPlaceholder]);
 
   return (
