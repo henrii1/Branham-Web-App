@@ -5,6 +5,8 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { WhatsAppIcon, YouTubeIcon } from "@/components/site/SocialIcons";
 import { HomeAltarCard } from "./HomeAltarCard";
 import { VideoCard } from "./VideoCard";
+import { PodcastSection } from "./PodcastSection";
+import type { PodcastSection as PodcastData } from "@/lib/site/podcast";
 import { SiteTour } from "@/components/site/SiteTour";
 import { FollowUs } from "@/components/site/FollowUs";
 import { seriesPagePath } from "@/lib/faq/series";
@@ -43,7 +45,7 @@ const qHref = (lang: SiteLang, slug: string) => (lang === "en" ? `/q/${slug}` : 
  * WhatsApp channel); and last, quietly, the sermon search. Doctrinal
  * questions are never shown here.
  */
-export function HomePage({ lang, data, videos }: { lang: SiteLang; data: HomeData; videos: YouTubeVideo[] }) {
+export function HomePage({ lang, data, videos, podcast = null }: { lang: SiteLang; data: HomeData; videos: YouTubeVideo[]; podcast?: PodcastData | null }) {
   const c = HOME_COPY[lang];
   const seriesHref = seriesPagePath(lang);
   const startHref = data.firstNature ? qHref(lang, data.firstNature.slug) : seriesHref;
@@ -247,7 +249,8 @@ export function HomePage({ lang, data, videos }: { lang: SiteLang; data: HomeDat
           </div>
         </div>
       </section>}
-      {!FEATURES.sermonSearch && <div className="bg-[var(--home-day)] pb-16" />}
+      {podcast && <PodcastSection lang={lang} podcast={podcast} />}
+      {!FEATURES.sermonSearch && !podcast && <div className="bg-[var(--home-day)] pb-16" />}
 
       <SiteFooter language={lang} />
       <p className="bg-[var(--home-day)] pb-6 text-center text-[11.5px] text-zinc-500 dark:text-zinc-400">{c.photoCredit}</p>

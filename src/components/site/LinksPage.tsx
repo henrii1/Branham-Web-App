@@ -16,6 +16,8 @@ import { CONTACT_EMAIL, SOCIAL_LINKS, WHATSAPP_CHANNEL_URL, YOUTUBE_CHANNEL_URL 
 import { LINKS_COPY, linksHref, type LinksLang } from "@/lib/site/links";
 import { FEATURES, SITE_NAME, SITE_URL, contactHref } from "@/lib/site/site";
 import { FOLLOW_COPY } from "@/lib/site/follow";
+import { hasPodcast } from "@/lib/site/podcast";
+import { PODCAST_COPY } from "@/lib/site/podcastCopy";
 import { FOLLOW_KEYS } from "@/lib/site/social";
 import { SOCIAL_NAMES, socialIcon } from "@/components/site/FollowUs";
 
@@ -105,6 +107,21 @@ export function LinksPage({ lang, natureCount }: { lang: LinksLang; natureCount:
   ];
   // Biblevangel: no sermon search, no WhatsApp channel, a contact page instead of the email.
   if (!FEATURES.sermonSearch) paths.splice(paths.findIndex((p) => p.href === chatHref("sermons")), 1);
+  // The podcast, once the show exists (lib/site/podcast.ts): after the films.
+  if (hasPodcast(lang)) {
+    const p = PODCAST_COPY[lang];
+    paths.splice(paths.findIndex((x) => x.href === `${homeHref(lang)}#videos`) + 1, 0, {
+      title: p.linkLabel,
+      note: p.linkNote,
+      href: `${homeHref(lang)}#podcast`,
+      icon: (
+        <>
+          <rect x="9" y="3.5" width="6" height="11" rx="3" />
+          <path strokeLinecap="round" d="M6 11.5a6 6 0 0 0 12 0M12 17.5v3" />
+        </>
+      ),
+    });
+  }
   const socials = [
     { label: "Instagram", href: SOCIAL_LINKS.instagram, icon: <InstagramIcon /> },
     { label: "Facebook", href: SOCIAL_LINKS.facebook, icon: <FacebookIcon /> },

@@ -3,6 +3,7 @@ import { HomePage, buildHomeMetadata } from "@/components/home/HomePage";
 import { ChatPage, buildChatMetadata } from "@/components/chat/ChatPage";
 import { fetchHomeData } from "@/lib/site/homeData";
 import { fetchHomeVideos } from "@/lib/site/youtube";
+import { fetchPodcast } from "@/lib/site/podcast";
 import { FEATURES } from "@/lib/site/site";
 
 export const metadata: Metadata = FEATURES.homePage ? buildHomeMetadata("en") : buildChatMetadata();
@@ -17,6 +18,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     const { welcomeEmail, mode } = await searchParams;
     return <ChatPage welcomeEmail={welcomeEmail} mode={mode} />;
   }
-  const [data, videos] = await Promise.all([fetchHomeData("en"), fetchHomeVideos()]);
-  return <HomePage lang="en" data={data} videos={videos} />;
+  const [data, videos, podcast] = await Promise.all([fetchHomeData("en"), fetchHomeVideos(), fetchPodcast("en")]);
+  return <HomePage lang="en" data={data} videos={videos} podcast={podcast} />;
 }

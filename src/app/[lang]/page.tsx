@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { HomePage, buildHomeMetadata } from "@/components/home/HomePage";
 import { fetchHomeData } from "@/lib/site/homeData";
 import { fetchHomeVideos } from "@/lib/site/youtube";
+import { fetchPodcast } from "@/lib/site/podcast";
 
 const SUPPORTED_LANGS = ["es", "fr"] as const;
 type SupportedLang = (typeof SUPPORTED_LANGS)[number];
@@ -26,6 +27,6 @@ export default async function LocalizedHome({ params }: PageProps) {
   const { lang } = await params;
   if (!SUPPORTED_LANGS.includes(lang as SupportedLang)) notFound();
   const l = lang as SupportedLang;
-  const [data, videos] = await Promise.all([fetchHomeData(l), fetchHomeVideos()]);
-  return <HomePage lang={l} data={data} videos={videos} />;
+  const [data, videos, podcast] = await Promise.all([fetchHomeData(l), fetchHomeVideos(), fetchPodcast(l)]);
+  return <HomePage lang={l} data={data} videos={videos} podcast={podcast} />;
 }

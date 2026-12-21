@@ -52,3 +52,23 @@ export function YouTubeIcon({ className = SVG }: { className?: string }) {
     </svg>
   );
 }
+
+export function SpotifyIcon({ className = SVG }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="currentColor" />
+      <path d="M7 9.4c3.4-1 7.3-.7 10.2 1M7.6 12.6c2.8-.8 5.9-.5 8.3.9M8.2 15.6c2.2-.6 4.5-.4 6.4.7" fill="none" stroke="var(--icon-cut, #fff)" strokeWidth={1.6} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function ApplePodcastsIcon({ className = SVG }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="10" r="2.2" fill="currentColor" stroke="none" />
+      <path d="M12 14v6.5" strokeWidth={2.4} />
+      <path d="M8.4 14.2a5 5 0 1 1 7.2 0" />
+      <path d="M6 17.2a8.5 8.5 0 1 1 12 0" />
+    </svg>
+  );
+}
