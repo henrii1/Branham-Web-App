@@ -25,7 +25,10 @@ export interface PodcastShow {
 const EMPTY: PodcastShow = { youtubePlaylistId: "", spotifyUrl: "", appleUrl: "" };
 
 export const PODCASTS: Record<SiteLang, PodcastShow> = {
-  en: { ...EMPTY },
+  en: {
+    ...EMPTY,
+    spotifyUrl: "https://open.spotify.com/show/4npUqTmSqZu5atuLrTDRmH",
+  },
   fr: { ...EMPTY }, // French show: from 2027.
   es: { ...EMPTY },
 };
