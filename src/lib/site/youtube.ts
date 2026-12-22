@@ -1,7 +1,7 @@
 /**
  * Videos for the home page's "Stories from creation". Server only.
  *
- * The home page shows the channel's three newest uploads, newest first, so
+ * The home page shows the channel's three newest Shorts, newest first, so
  * each new film (made under the Biblevangel name) pushes out the oldest; the
  * rest are one tap away ("More on YouTube"). If YouTube can't be reached, the
  * pinned Nature Series (FEATURED_VIDEOS) is shown instead. Sources, best first:
@@ -9,7 +9,8 @@
  *    every upload on the channel (up to MAX_RANKED).
  *  - otherwise the channel's public feed (only the 15 newest uploads), which
  *    is enough for the newest three.
- * Shorts (vertical) are flagged so the page can show them upright. With no
+ * Only Shorts are shown (full-length uploads such as podcast episodes are left
+ * to the podcast section); they show upright. With no
  * videos at all, the page shows an invitation to subscribe. Never throws.
  */
 
@@ -143,6 +144,11 @@ async function fetchChannelVideos(): Promise<YouTubeVideo[]> {
   if (key) {
     try {
       all = await fetchFromApi(key);
+      // The API only knows durations, and a short podcast episode is under 3
+      // minutes too: trust the feed's /shorts/ links for the uploads it lists.
+      const feed = await fetchFromFeed().catch(() => []);
+      const shortById = new Map(feed.map((v) => [v.id, v.short]));
+      all = all.map((v) => (shortById.has(v.id) ? { ...v, short: shortById.get(v.id)! } : v));
     } catch {
       /* quota or key problem: use the feed */
     }
@@ -157,7 +163,9 @@ async function fetchChannelVideos(): Promise<YouTubeVideo[]> {
   // The newest uploads, so films made under the Biblevangel name replace the
   // first ones (which carry the BranhamSermons.ai mark) as they come out.
   // Uploads about BranhamSermons.ai itself (its welcome video) aren't for this page.
-  const newest = latestUploads(all.filter((v) => !/branham/i.test(v.title))).slice(0, HOME_VIDEO_COUNT);
+  // Shorts only: full-length uploads (podcast episodes, which the podcast
+  // section shows) never appear here.
+  const newest = latestUploads(all.filter((v) => v.short && !/branham/i.test(v.title))).slice(0, HOME_VIDEO_COUNT);
   if (newest.length) return newest;
   // YouTube unreachable: the pinned Nature Series, from their stored titles.
   return FEATURED_VIDEOS.slice(0, HOME_VIDEO_COUNT).map((f) => ({ ...f, likes: 0, views: 0, published: "" }));

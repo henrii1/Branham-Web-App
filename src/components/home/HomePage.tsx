@@ -94,6 +94,7 @@ export function HomePage({ lang, data, videos, podcast = null }: { lang: SiteLan
       {/* The series as a path: five parts, in order. */}
       <section className="-mt-px bg-[var(--home-night)] pt-10 pb-24 text-[#edf0e8] md:pb-28">
         <div className="mx-auto max-w-[72rem] px-4 sm:px-6">
+          {podcast && <div className="mb-14 border-t border-[var(--home-line)] md:mb-16" />}
           <h2 className="font-display max-w-[20ch] text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.08] font-normal tracking-[-0.015em]">{c.seriesTitle}</h2>
           <p className="mt-3.5 max-w-[36rem] leading-relaxed text-[#edf0e8]/72">{c.seriesIntro(data.natureParts.length)}</p>
           <ol className="relative mt-12 grid grid-cols-1 md:grid-cols-5">
@@ -178,9 +179,20 @@ export function HomePage({ lang, data, videos, podcast = null }: { lang: SiteLan
         </div>
       </section>
 
+      {/* ── Sunrise: the podcast, for seekers and believers alike ── */}
+      {podcast && <PodcastSection lang={lang} podcast={podcast} />}
+
       {/* ── Day: believers who want to grow ────────────────── */}
-      <section className="-mt-px bg-[linear-gradient(180deg,#5d8c66_0,#bcd6c0_150px,var(--home-day)_430px)] pt-24 pb-24 dark:bg-[linear-gradient(180deg,#1f4130_0,#1b2c22_200px,var(--home-day)_430px)] md:pt-28">
+      {/* Opens the daylight itself unless the podcast already did */}
+      <section
+        className={`-mt-px pb-24 ${
+          podcast
+            ? "bg-[var(--home-day)]"
+            : "bg-[linear-gradient(180deg,#5d8c66_0,#bcd6c0_150px,var(--home-day)_430px)] pt-24 md:pt-28 dark:bg-[linear-gradient(180deg,#1f4130_0,#1b2c22_200px,var(--home-day)_430px)]"
+        }`}
+      >
         <div className="mx-auto max-w-[72rem] px-4 sm:px-6">
+          {podcast && <div className="mb-14 border-t border-[var(--home-line)] md:mb-16" />}
           <h2 className="font-display max-w-[20ch] text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.08] font-normal tracking-[-0.015em] text-[#14211a] dark:text-[#edf0e8]">{c.growTitle}</h2>
           <p className="mt-3.5 max-w-[36rem] text-[17px] leading-relaxed text-[#46524b] dark:text-zinc-300">{c.growIntro}</p>
           <div className="mt-12 grid items-start gap-7 lg:grid-cols-[1.35fr_1fr]">
@@ -249,8 +261,7 @@ export function HomePage({ lang, data, videos, podcast = null }: { lang: SiteLan
           </div>
         </div>
       </section>}
-      {podcast && <PodcastSection lang={lang} podcast={podcast} />}
-      {!FEATURES.sermonSearch && !podcast && <div className="bg-[var(--home-day)] pb-16" />}
+      {!FEATURES.sermonSearch && <div className="bg-[var(--home-day)] pb-16" />}
 
       <SiteFooter language={lang} />
       <p className="bg-[var(--home-day)] pb-6 text-center text-[11.5px] text-zinc-500 dark:text-zinc-400">{c.photoCredit}</p>
