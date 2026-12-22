@@ -56,9 +56,9 @@ export function PodcastSection({ lang, podcast }: { lang: SiteLang; podcast: Pod
           {episodes.length > 0 && (
             <>
               <h3 className="mt-12 text-[15px] font-medium text-zinc-500 dark:text-zinc-400">{c.latest}</h3>
-              <div className="mt-4 grid gap-5 md:grid-cols-3">
+              <div className="mt-4 grid max-w-[420px] gap-6 md:max-w-none md:grid-cols-3">
                 {episodes.map((e) => (
-                  <VideoCard key={e.id} id={e.id} title={e.title} />
+                  <VideoCard key={e.id} id={e.id} title={e.title} square />
                 ))}
               </div>
               {podcast.youtubeUrl && (

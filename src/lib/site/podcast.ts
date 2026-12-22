@@ -26,8 +26,9 @@ const EMPTY: PodcastShow = { youtubePlaylistId: "", spotifyUrl: "", appleUrl: ""
 
 export const PODCASTS: Record<SiteLang, PodcastShow> = {
   en: {
-    ...EMPTY,
+    youtubePlaylistId: "PLF3m1F-RK28A",
     spotifyUrl: "https://open.spotify.com/show/4npUqTmSqZu5atuLrTDRmH",
+    appleUrl: "https://podcasts.apple.com/us/podcast/the-biblevangel-podcast/id6850872690",
   },
   fr: { ...EMPTY }, // French show: from 2027.
   es: { ...EMPTY },

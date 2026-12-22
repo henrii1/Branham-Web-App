@@ -11,19 +11,64 @@ import { useState } from "react";
  * large landscape one if a video has none) in a slim device frame, with the
  * title under the frame. A title like "Baby Turtles … | The Nature Series
  * Part 1" is split: the part after " | " becomes the small label above it.
+ *
+ * `square` is a podcast episode: YouTube makes RSS episodes from the square
+ * show cover, letterboxed in a 16:9 frame, so the card is square (the frame
+ * cropped to the cover) with the title under it, not over the cover's own text.
  */
 export function VideoCard({
   id,
   title,
   big = false,
   upright = false,
+  square = false,
 }: {
   id: string;
   title: string;
   big?: boolean;
   upright?: boolean;
+  square?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
+
+  if (square) {
+    return (
+      <figure className="flex flex-col gap-3">
+        <div className="relative aspect-square overflow-hidden rounded-2xl bg-black">
+          {playing ? (
+            <iframe
+              className="absolute inset-0 h-full w-full"
+              src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`}
+              title={title}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPlaying(true)}
+              aria-label={title}
+              className="group absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--home-leaf)]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`https://i.ytimg.com/vi/${id}/hq720.jpg`}
+                alt=""
+                loading="lazy"
+                className="absolute top-0 left-1/2 h-full w-[177.78%] max-w-none -translate-x-1/2 object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+              <span className="absolute top-1/2 left-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-lg transition-transform duration-300 group-hover:scale-110">
+                <svg className="ml-1 h-6 w-6" viewBox="0 0 24 24" fill="#0b1d16" aria-hidden="true">
+                  <path d="M7 4.5v15l12-7.5-12-7.5Z" />
+                </svg>
+              </span>
+            </button>
+          )}
+        </div>
+        <figcaption className="font-display px-1 text-[18px] leading-snug text-pretty text-foreground">{title}</figcaption>
+      </figure>
+    );
+  }
 
   if (upright) {
     const [main, ...rest] = title.split(" | ");
