@@ -48,9 +48,10 @@
       "routes": [
         // Custom domains: Cloudflare creates the DNS records and certificates.
         { "pattern": "biblevangel.org", "custom_domain": true },
-        { "pattern": "www.biblevangel.org", "custom_domain": true }
-        // If bibleevangel.org is bought: add its two routes here (zone
-        // "bibleevangel.org"); siteRouting.ts already redirects it.
+        { "pattern": "www.biblevangel.org", "custom_domain": true },
+        // The double-e spelling: siteRouting.ts redirects it (308) to biblevangel.org.
+        { "pattern": "bibleevangel.org", "custom_domain": true },
+        { "pattern": "www.bibleevangel.org", "custom_domain": true }
       ]
     }
   }
